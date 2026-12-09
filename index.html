@@ -142,12 +142,12 @@ let S = {user:null, tab:'today', order:null, cust:null, po:null};
 function toast(m, bad){const t=$('#toast');t.textContent=m;t.className=bad?'bad':'';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',bad?6000:3200)}
 async function rpc(fn, args, okMsg){ const {data, error} = await sb.rpc(fn, args||{}); if(error){toast(error.message,true);throw error} if(okMsg) toast(okMsg); return data }
 async function q(p){ const {data, error} = await p; if(error){toast(error.message,true);throw error} return data }
-const stChip = s => `<span class="chip ${/CANCEL/.test(s)?'bad':/NEEDS|PENDING|DRAFT/.test(s)?'warn':/COMPLETED|RECEIVED/.test(s)?'':'mute'}">${esc(String(s).replace('_',' ').toLowerCase())}</span>`;
+const stChip = s => `<span class="chip ${/CANCEL|FAILED|ERROR/.test(s)?'bad':/NEEDS|PENDING|DRAFT|SENDING|WARN/.test(s)?'warn':/COMPLETED|RECEIVED|SENT|^OK|INFO/.test(s)?'':'mute'}">${esc(String(s).replace('_',' ').toLowerCase())}</span>`;
 
 /* ---------- shell ---------- */
 const TITLES={today:'Today',orders:'Orders',stock:'Stock & purchasing',cust:'Customers',settings:'Rules'};
 function shell(inner){
-  const tabs=[['today','Today','home'],['orders','Orders','orders'],['stock','Stock & purchasing','stock'],['cust','Customers','cust'],['settings','Rules','rules']];
+  const tabs=[['today','Today','home'],['orders','Orders','orders'],['stock','Stock & purchasing','stock'],['cust','Customers','cust'],['auto','Automation','bolt'],['settings','Rules','rules']];
   const nm=(S.user.email||'').split('@')[0].replace(/[._0-9]+/g,' ').trim()||'Owner', ini=nm.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()||'O';
   app.innerHTML=`<div class="layout"><aside class="side"><div class="brand"><span class="logo">${ic('logo')}</span><div><b>Smart Kirana 360</b><small>Owner console</small></div></div>
   <nav>${tabs.map(([k,l,i])=>`<button data-t="${k}" class="${S.tab===k?'on':''}" title="${l}">${ic(i)}<span>${l}</span></button>`).join('')}</nav>
@@ -330,6 +330,35 @@ async function viewCustomer(id){
   act('#rd',async()=>{const p=parseInt(prompt?.('Points to redeem (balance '+bal+')')||'0');if(p>0){const v=await rpc('fn_redeem_points',{p_customer:id,p_points:p});toast(`Redeemed. Give a discount of ${inr(v)} on the bill.`)}});
 }
 
+/* ---------- Automation ---------- */
+async function viewAuto(){
+  shell(`<h2>Automation</h2><p class="sub">Loading...</p><div class="sk"></div>`);
+  const [box, log, health] = await Promise.all([
+    q(sb.from('message_outbox').select('outbox_id,kind,audience,status,attempts,last_error,created_at,sent_at,order_id').order('outbox_id',{ascending:false}).limit(30)),
+    q(sb.from('automation_log').select('log_id,workflow,status,detail,logged_at').order('log_id',{ascending:false}).limit(25)),
+    q(sb.from('v_automation_health').select('*').order('workflow'))]);
+  const day=Date.now()-864e5, n=f=>box.filter(f).length;
+  const sent=n(m=>m.status==='SENT'&&m.sent_at&&new Date(m.sent_at)>day), wait=n(m=>['PENDING','SENDING'].includes(m.status)), failed=n(m=>m.status==='FAILED');
+  const errs=health.reduce((a,h)=>a+Number(h.errors_24h||0),0);
+  const nice=k=>String(k).toLowerCase().replace(/_/g,' ');
+  shell(`<h2>Automation</h2><p class="sub">Every WhatsApp and Telegram message is queued in the database and delivered by n8n. Failed sends are retried, then shown here.</p>
+  <div class="grid">
+   <div class="card kpi"><span class="ico">${ic('chat')}</span><div><b>${sent}</b><span>messages sent, last 24 hours</span></div></div>
+   <div class="card kpi"><span class="ico warn">${ic('clock')}</span><div><b>${wait}</b><span>waiting to be sent</span></div></div>
+   <div class="card kpi"><span class="ico bad">${ic('alert')}</span><div><b>${failed}</b><span>failed after retries</span></div></div>
+   <div class="card kpi"><span class="ico ${errs?'bad':''}">${ic('shield')}</span><div><b>${errs}</b><span>workflow errors, last 24 hours</span></div></div></div>
+  <div class="card"><div class="row sp"><h3>Run a job now</h3><span class="row"><button class="b sec" id="nn">Reorder and subscription drafts</button><button class="b sec" id="dg">Queue today's summary</button></span></div>
+   <p class="note" style="margin:8px 0 0">These also run by themselves at 07:00 and 20:00. Running twice is safe: nothing is duplicated, and nothing is approved without you.</p></div>
+  <div class="card"><h3>Message queue</h3><div class="tw"><table><thead><tr><th>#</th><th>Message</th><th>To</th><th>Status</th><th class="num">Tries</th><th>Queued</th><th></th></tr></thead><tbody>
+  ${box.map(m=>`<tr><td>${m.outbox_id}</td><td>${esc(nice(m.kind))}${m.order_id?` <span class="note">#${m.order_id}</span>`:''}</td><td>${m.audience==='OWNER'?'owner (Telegram)':'customer (WhatsApp)'}</td><td>${stChip(m.status)}${m.last_error?`<div class="note" title="${esc(m.last_error)}">${esc(m.last_error.slice(0,60))}</div>`:''}</td><td class="num">${m.attempts}</td><td>${when(m.created_at)}</td><td>${m.status==='FAILED'?`<button class="b sec" data-rt="${m.outbox_id}">Retry</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7"><div class="empty">No messages yet.</div></td></tr>'}</tbody></table></div></div>
+  <div class="two"><div class="card"><h3>Audit log</h3><div class="tw"><table><thead><tr><th>When</th><th>Workflow</th><th>Status</th><th>What happened</th></tr></thead><tbody>
+  ${log.map(l=>`<tr><td>${when(l.logged_at)}</td><td>${esc(l.workflow)}</td><td>${stChip(l.status)}</td><td class="note">${esc(l.detail||'')}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><h3>Workflow health</h3>${health.map(h=>`<div class="todo"><div style="flex:1"><b>${esc(h.workflow)}</b><span class="note">last event ${when(h.last_event)}</span></div><span class="chip ${Number(h.errors_24h)?'bad':''}">${h.events_24h} events / ${h.errors_24h} errors</span></div>`).join('')||'<div class="empty">No activity yet.</div>'}</div></div>`);
+  app.querySelectorAll('[data-rt]').forEach(b=>b.onclick=async()=>{try{await rpc('fn_outbox_retry',{p_id:+b.dataset.rt},'Message re-queued')}catch(e){}render()});
+  $('#nn').onclick=async()=>{const r=await rpc('fn_nightly_ops');toast(r.skipped?'Already running':`${r.po_drafts} purchase order draft(s), ${r.subscription_drafts} subscription draft(s)`);render()};
+  $('#dg').onclick=async()=>{await rpc('fn_queue_digest');toast('Summary queued. It will arrive on Telegram within a minute.');render()};
+}
+
 /* ---------- Rules ---------- */
 async function viewSettings(){
   const rows=await q(sb.from('app_settings').select('key,value,note').order('key'));
@@ -350,7 +379,7 @@ function setPassword(){
 }
 
 /* ---------- boot ---------- */
-const views={today:viewToday,orders:viewOrders,stock:viewStock,cust:viewCust,settings:viewSettings};
+const views={today:viewToday,orders:viewOrders,stock:viewStock,cust:viewCust,auto:viewAuto,settings:viewSettings};
 async function render(){ if(!S.user) return login(); try{ await views[S.tab]() }catch(e){ console.error(e) } }
 async function boot(passwordDone){
   const {data:{session}}=await sb.auth.getSession();
