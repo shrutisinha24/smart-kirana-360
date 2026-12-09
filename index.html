@@ -42,6 +42,7 @@ pre.reply{white-space:pre-wrap;background:#f1f6f2;border:1px solid var(--line);b
 <div id="app"></div><div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const AUTH_HASH = location.hash;   // an invite / password-reset link arrives with the session in the URL hash
 const SUPABASE_URL = "https://bwtvmbljbljabfpieibl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_eqlx5IMK7Y55V4y9bY5rbg_aTGnmCB_";   // publishable key: safe in a browser, protected by row-level security
 const sb = window.__SB_STUB__ || supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -66,7 +67,10 @@ function shell(inner){
 function login(msg){
   app.innerHTML=`<div class="login"><h1 style="color:var(--brand-d)">Smart Kirana 360</h1><p class="note">Owner console. Sign in with the account the shop owner was given.</p>
   <div class="card"><label>Email</label><input id="em" type="email" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="current-password">
-  <p class="err" id="lm">${esc(msg||'')}</p><button class="b" id="go" style="width:100%">Sign in</button></div></div>`;
+  <p class="err" id="lm">${esc(msg||'')}</p><button class="b" id="go" style="width:100%">Sign in</button>
+  <p style="text-align:center;margin:12px 0 0"><button class="back" id="fp" style="margin:0">Forgot password / first time? Email me a link</button></p></div></div>`;
+  $('#fp').onclick=async()=>{const e=$('#em').value.trim();if(!e){$('#lm').textContent='Type your email above first.';return}
+    const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});$('#lm').className=error?'err':'okmsg';$('#lm').textContent=error?error.message:'If that email has an account, a link is on its way.'};
   const go=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error){$('#lm').textContent=error.message;return}boot()};
   $('#go').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};
 }
@@ -223,12 +227,22 @@ async function viewSettings(){
   $('#sv').onclick=async()=>{for(const i of app.querySelectorAll('input[data-k]')){const {error}=await sb.from('app_settings').update({value:+i.value}).eq('key',i.dataset.k);if(error)return toast(error.message,true)}toast('Rules saved')};
 }
 
+/* ---------- set password (invite or reset link) ---------- */
+function setPassword(){
+  app.innerHTML=`<div class="login"><h1 style="color:var(--brand-d)">Choose your password</h1><p class="note">You are signed in from the email link. Set a password to use next time.</p>
+  <div class="card"><label>New password (8+ characters)</label><input id="p1" type="password" autocomplete="new-password"><label>Repeat it</label><input id="p2" type="password" autocomplete="new-password">
+  <p class="err" id="lm"></p><button class="b" id="sp" style="width:100%">Save password &amp; continue</button></div></div>`;
+  $('#sp').onclick=async()=>{const a=$('#p1').value;if(a.length<8)return $('#lm').textContent='Use at least 8 characters.';if(a!==$('#p2').value)return $('#lm').textContent='The two passwords differ.';
+    const {error}=await sb.auth.updateUser({password:a});if(error)return $('#lm').textContent=error.message;history.replaceState(null,'',location.pathname);boot(true)};
+}
+
 /* ---------- boot ---------- */
 const views={today:viewToday,orders:viewOrders,stock:viewStock,cust:viewCust,settings:viewSettings};
 async function render(){ if(!S.user) return login(); try{ await views[S.tab]() }catch(e){ console.error(e) } }
-async function boot(){
+async function boot(passwordDone){
   const {data:{session}}=await sb.auth.getSession();
   if(!session) return login();
+  if(!passwordDone && /type=(invite|recovery)/.test(AUTH_HASH)) return setPassword();
   S.user=session.user; S.role=session.user.app_metadata?.app_role||'none';
   if(!['owner','staff'].includes(S.role)){ await sb.auth.signOut(); S.user=null; return login('This account has no shop role yet. Ask the owner to enable it.'); }
   render();
