@@ -106,6 +106,8 @@ pre.reply{white-space:pre-wrap;background:#f0f7f3;border:1px solid #d6e8de;borde
 .fbox .secure{display:flex;gap:8px;align-items:center;margin-top:22px;color:var(--faint);font-size:12.5px}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px;gap:8px}.brand{padding:0}.brand small{display:none}.side nav{flex-direction:row;flex-wrap:wrap}.side nav button span{display:none}.side nav button{padding:10px}.sidefoot{margin:0 0 0 auto;flex-direction:row;align-items:center}.me,.demo{display:none}main{padding:18px 14px 70px}.two{grid-template-columns:1fr}.auth{grid-template-columns:1fr}.hero{display:none}.formside{min-height:100vh}th:nth-child(n+6),td:nth-child(n+6){display:none}}
 
+.hb{display:grid;gap:9px}.hr{display:grid;grid-template-columns:minmax(120px,1.6fr) 2fr 72px;gap:10px;align-items:center;font-size:13.5px}.hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ht{background:#eef2f0;border-radius:4px;height:10px;overflow:hidden}.ht i{display:block;height:100%;border-radius:4px}.hv{text-align:right;font-variant-numeric:tabular-nums}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}.two .card{margin:0 0 14px}details.card summary{cursor:pointer}
 /* admin + order scenario */
 .seg2{display:inline-flex;background:#e9eeeb;border-radius:12px;padding:4px;gap:2px;margin-bottom:18px;flex-wrap:wrap}
 .seg2 button{border:0;background:none;padding:8px 16px;border-radius:9px;font:inherit;font-weight:600;color:var(--mute);cursor:pointer}
@@ -150,7 +152,7 @@ const sb = window.__SB_STUB__ || supabase.createClient(SUPABASE_URL, SUPABASE_KE
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const P={logo:'<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>',
+const P={chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',logo:'<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>',
 home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
 orders:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
 stock:'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
@@ -178,7 +180,7 @@ const stChip = s => `<span class="chip ${/CANCEL|FAILED|ERROR/.test(s)?'bad':/NE
 /* ---------- shell ---------- */
 const TITLES={today:'Today',orders:'Orders',stock:'Stock & purchasing',cust:'Customers',settings:'Rules'};
 function shell(inner){
-  const tabs=[['today','Today','home'],['orders','Orders','orders'],['stock','Stock & purchasing','stock'],['cust','Customers','cust'],['auto','Automation','bolt'],['settings','Admin','rules']];
+  const tabs=[['today','Today','home'],['orders','Orders','orders'],['stock','Stock & purchasing','stock'],['cust','Customers','cust'],['insights','Insights','chart'],['auto','Automation','bolt'],['settings','Admin','rules']];
   const nm=(S.user.email||'').split('@')[0].replace(/[._0-9]+/g,' ').trim()||'Owner', ini=nm.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()||'O';
   app.innerHTML=`<div class="layout"><aside class="side"><div class="brand"><span class="logo">${ic('logo')}</span><div><b>Smart Kirana 360</b><small>Owner console</small></div></div>
   <nav>${tabs.map(([k,l,i])=>`<button data-t="${k}" class="${S.tab===k?'on':''}" title="${l}">${ic(i)}<span>${l}</span></button>`).join('')}</nav>
@@ -414,6 +416,62 @@ async function viewAuto(){
   $('#dg').onclick=async()=>{await rpc('fn_queue_digest');toast('Summary queued. It will arrive on Telegram within a minute.');render()};
 }
 
+/* ---------- Insights ---------- */
+const CC=['#0f7a58','#2a6fdb','#f2a516','#8a5cd6'];
+const kfmt=v=>v>=100000?'Rs '+(v/100000).toFixed(2)+' L':v>=1000?'Rs '+(v/1000).toFixed(1)+'k':'Rs '+Math.round(v);
+function hbars(rows,{fmt=kfmt,color=CC[0],colors}={}){
+  const mx=Math.max(1,...rows.map(r=>r.v));
+  return `<div class="hb">${rows.map((r,i)=>`<div class="hr" title="${esc(r.l)}: ${esc(fmt(r.v))}"><span class="hl">${esc(r.l)}</span><span class="ht"><i style="width:${Math.max(2,r.v/mx*100)}%;background:${colors?colors[i%colors.length]:color}"></i></span><b class="hv">${esc(fmt(r.v))}</b></div>`).join('')}</div>`;
+}
+function lineChart(days){
+  const W=760,H=220,l=44,r=12,t=12,b=26,mx=Math.max(...days.map(d=>d.v))*1.1||1;
+  const x=i=>l+i*(W-l-r)/Math.max(1,days.length-1), y=v=>t+(H-t-b)*(1-v/mx);
+  const path=days.map((d,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(d.v).toFixed(1)}`).join(' ');
+  const grid=[0,.5,1].map(f=>`<line x1="${l}" x2="${W-r}" y1="${y(mx*f)}" y2="${y(mx*f)}" stroke="#e6ebe8"/><text x="${l-6}" y="${y(mx*f)+4}" text-anchor="end" font-size="11" fill="#6b7a73">${kfmt(mx*f).replace('Rs ','')}</text>`).join('');
+  const lab=[0,Math.floor(days.length/2),days.length-1].map(i=>`<text x="${x(i)}" y="${H-6}" text-anchor="${i===0?'start':i===days.length-1?'end':'middle'}" font-size="11" fill="#6b7a73">${esc(days[i].l)}</text>`).join('');
+  const dots=days.map((d,i)=>`<circle cx="${x(i)}" cy="${y(d.v)}" r="9" fill="transparent"><title>${esc(d.l)}: ${kfmt(d.v)}</title></circle>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Daily revenue">${grid}<path d="${path} L${x(days.length-1)},${y(0)} L${x(0)},${y(0)} Z" fill="${CC[0]}" opacity=".08"/><path d="${path}" fill="none" stroke="${CC[0]}" stroke-width="2" stroke-linejoin="round"/>${lab}${dots}</svg>`;
+}
+async function viewInsights(){
+  if(S.user.app_metadata?.app_role!=='owner'){shell(`<h2>Insights</h2><div class="card"><div class="empty">Insights show sales and margins, so they are for the owner only.</div></div>`);return}
+  const [daily,marg,skus,cats,sales,pays,cust]=await Promise.all([
+    q(sb.from('v_daily_sales').select('day,bills,revenue').order('day',{ascending:true}).limit(400)),
+    q(sb.from('v_sku_margin').select('sku_id,units,revenue,gross_margin').limit(2000)),
+    q(sb.from('skus').select('sku_id,product_name,brand,category_id').limit(2000)),
+    q(sb.from('categories').select('category_id,name').limit(200)),
+    q(sb.from('sales').select('channel,customer_id,total_inr').limit(5000)),
+    q(sb.from('payments').select('method,amount_inr').limit(5000)),
+    q(sb.from('customers').select('customer_id').limit(5000))]);
+  const pct=v=>v.toFixed(1)+'%', nice=l=>({WALK_IN:'Walk-in',WHATSAPP:'WhatsApp',UPI:'UPI',CASH:'Cash',CARD:'Card',UDHAAR:'Credit (udhaar)',PHONE:'Phone'}[l]||l);
+  const sk=Object.fromEntries(skus.map(x=>[x.sku_id,x])), ct=Object.fromEntries(cats.map(x=>[x.category_id,x.name]));
+  const last=daily.slice(-30), prev=daily.slice(-60,-30);
+  const sum=(a,f)=>a.reduce((t,x)=>t+ +f(x),0), rev=sum(last,d=>d.revenue), prevRev=sum(prev,d=>d.revenue), bills=sum(last,d=>d.bills);
+  const delta=prev.length>=28&&prevRev?((rev-prevRev)/prevRev*100):null;
+  const tr=sum(marg,m=>m.revenue), tm=sum(marg,m=>m.gross_margin);
+  const prod=marg.map(m=>({l:sk[m.sku_id]?`${sk[m.sku_id].brand} ${sk[m.sku_id].product_name}`:'#'+m.sku_id,v:+m.revenue,m:+m.gross_margin})).sort((a,b)=>b.v-a.v);
+  const bycat={};marg.forEach(m=>{const c=ct[sk[m.sku_id]?.category_id]||'Other';(bycat[c]=bycat[c]||{r:0,m:0});bycat[c].r+=+m.revenue;bycat[c].m+=+m.gross_margin});
+  const catRows=Object.entries(bycat).map(([l,x])=>({l,v:x.r?x.m/x.r*100:0})).sort((a,b)=>b.v-a.v);
+  const chan={};sales.forEach(x=>chan[x.channel]=(chan[x.channel]||0)+ +x.total_inr);
+  const chRows=Object.entries(chan).map(([l,v])=>({l:nice(l),v})).sort((a,b)=>b.v-a.v);
+  const pm={};pays.forEach(x=>pm[x.method]=(pm[x.method]||0)+ +x.amount_inr);
+  const pyRows=Object.entries(pm).map(([l,v])=>({l:nice(l),v})).sort((a,b)=>b.v-a.v);
+  const buyers={};sales.forEach(x=>{if(x.customer_id)buyers[x.customer_id]=(buyers[x.customer_id]||0)+1});
+  const nb=Object.keys(buyers).length, rep=Object.values(buyers).filter(n=>n>1).length;
+  const udh=pm.UDHAAR||0, ptot=Object.values(pm).reduce((a,b)=>a+b,0)||1;
+  shell(`<h2>Insights</h2><p class="sub">How the shop is doing, from live data. Figures are simulated demo data.</p>
+  <div class="grid">
+   <div class="card kpi"><span class="ico sun">${ic('rupee')}</span><div><b>${kfmt(rev)}</b><span>sales, last 30 days${delta==null?'':` (${delta>=0?'+':''}${delta.toFixed(1)}% vs the 30 before)`}</span></div></div>
+   <div class="card kpi"><span class="ico">${ic('chart')}</span><div><b>${pct(tr?tm/tr*100:0)}</b><span>gross margin on items sold</span></div></div>
+   <div class="card kpi"><span class="ico warn">${ic('cart')}</span><div><b>${inr(bills?rev/bills:0)}</b><span>average bill (${bills} bills)</span></div></div>
+   <div class="card kpi"><span class="ico">${ic('cust')}</span><div><b>${nb?Math.round(rep/nb*100):0}%</b><span>of known customers bought more than once (${rep} of ${nb})</span></div></div></div>
+  <div class="card"><h3>Daily sales, last ${last.length} days</h3>${lineChart(last.map(d=>({l:new Date(d.day).toLocaleDateString('en-IN',{day:'2-digit',month:'short'}),v:+d.revenue})))}</div>
+  <div class="two"><div class="card"><h3>Top 8 products by sales</h3>${hbars(prod.slice(0,8))}</div>
+   <div class="card"><h3>Margin by category</h3><p class="note" style="margin-top:-6px">Gross margin as a share of sales. Low-margin categories need volume.</p>${hbars(catRows,{fmt:v=>v.toFixed(1)+'%',color:CC[1]})}</div></div>
+  <div class="two"><div class="card"><h3>Sales by channel</h3>${hbars(chRows,{colors:CC})}</div>
+   <div class="card"><h3>How customers pay</h3>${hbars(pyRows,{colors:CC})}<p class="note" style="margin:10px 0 0">${udh?`Credit (udhaar) is ${(udh/ptot*100).toFixed(1)}% of takings: money to collect.`:'No credit sales.'}</p></div></div>
+  <details class="card"><summary><b>Data table: top products</b></summary><div class="tw"><table><thead><tr><th>Product</th><th class="num">Sales</th><th class="num">Margin</th></tr></thead><tbody>${prod.slice(0,15).map(p=>`<tr><td>${esc(p.l)}</td><td class="num">${inr(p.v)}</td><td class="num">${pct(p.v?p.m/p.v*100:0)}</td></tr>`).join('')}</tbody></table></div></details>`);
+}
+
 /* ---------- Admin console ---------- */
 const STEP_OF=(k,min,max,def)=>Number.isInteger(+min)&&Number.isInteger(+max)&&Number.isInteger(+def)?1:(+max-+min<=1?0.01:0.1);
 const fmtv=(r,v)=>r.kind==='switch'?(+v?'On':'Off'):`${+(+v).toFixed(2)}`;
@@ -503,7 +561,7 @@ function setPassword(){
 }
 
 /* ---------- boot ---------- */
-const views={today:viewToday,orders:viewOrders,stock:viewStock,cust:viewCust,auto:viewAuto,settings:viewSettings};
+const views={today:viewToday,orders:viewOrders,stock:viewStock,cust:viewCust,auto:viewAuto,settings:viewSettings,insights:viewInsights};
 async function render(){ if(!S.user) return login(); try{ await views[S.tab]() }catch(e){ console.error(e) } }
 async function boot(passwordDone){
   const {data:{session}}=await sb.auth.getSession();
