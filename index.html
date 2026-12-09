@@ -105,6 +105,37 @@ pre.reply{white-space:pre-wrap;background:#f0f7f3;border:1px solid #d6e8de;borde
 .fbox .lnk{background:none;border:0;color:var(--brand-d);font:inherit;font-weight:600;cursor:pointer;padding:0;margin-top:16px}
 .fbox .secure{display:flex;gap:8px;align-items:center;margin-top:22px;color:var(--faint);font-size:12.5px}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px;gap:8px}.brand{padding:0}.brand small{display:none}.side nav{flex-direction:row;flex-wrap:wrap}.side nav button span{display:none}.side nav button{padding:10px}.sidefoot{margin:0 0 0 auto;flex-direction:row;align-items:center}.me,.demo{display:none}main{padding:18px 14px 70px}.two{grid-template-columns:1fr}.auth{grid-template-columns:1fr}.hero{display:none}.formside{min-height:100vh}th:nth-child(n+6),td:nth-child(n+6){display:none}}
+
+/* admin + order scenario */
+.seg2{display:inline-flex;background:#e9eeeb;border-radius:12px;padding:4px;gap:2px;margin-bottom:18px;flex-wrap:wrap}
+.seg2 button{border:0;background:none;padding:8px 16px;border-radius:9px;font:inherit;font-weight:600;color:var(--mute);cursor:pointer}
+.seg2 button.on{background:#fff;color:var(--brand-d);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.preset{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.preset button{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:14px;cursor:pointer;font:inherit;transition:border-color .15s,box-shadow .15s}
+.preset button:hover{border-color:#9ccbb8}.preset button.on{border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,122,88,.12);background:#f4fbf8}
+.preset b{display:block;margin-bottom:2px}.preset span{color:var(--mute);font-size:13px}
+.rule{display:grid;grid-template-columns:minmax(220px,1.2fr) minmax(220px,1fr);gap:14px 28px;padding:16px 0;border-bottom:1px solid #eef1ef;align-items:center}
+.rule:last-child{border:0}.rule b{display:block}.rule .d{color:var(--mute);font-size:13px;margin-top:2px}
+.rng{display:flex;align-items:center;gap:12px}.rng input[type=range]{flex:1;accent-color:var(--brand);padding:0;border:0}
+.rng output{min-width:92px;text-align:right;font-weight:650;font-variant-numeric:tabular-nums}.rng small{display:block;color:var(--faint);font-size:12px}
+.lnk2{background:none;border:0;color:var(--brand-d);font:inherit;font-size:12.5px;cursor:pointer;padding:0;font-weight:600}
+.sw{position:relative;width:54px;height:30px;flex:none}.sw input{opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;background:#c8d1cc;border-radius:99px;transition:.2s;cursor:pointer}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked+i{background:var(--brand)}.sw input:checked+i::after{transform:translateX(24px)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9aa6a0;margin-right:8px}.dot.g{background:#19a37a;box-shadow:0 0 0 3px rgba(25,163,122,.18)}.dot.y{background:#f2a516}.dot.r{background:#d9534f}
+.ints{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.ints .card{margin:0}
+.form{display:grid;gap:14px;max-width:560px}.form label{font-size:13px;font-weight:600;color:#33433b;display:block;margin-bottom:5px}.form input,.form textarea{width:100%}
+.steps{display:flex;margin:6px 0 20px;gap:0}.st{flex:1;text-align:center;position:relative;font-size:12.5px;color:var(--faint)}
+.st::before{content:"";position:absolute;top:13px;left:-50%;right:50%;height:3px;background:#dfe6e2}.st:first-child::before{display:none}
+.st i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#dfe6e2;color:#fff;margin:0 auto 6px;font-style:normal;font-weight:700;position:relative;z-index:1;font-size:13px}
+.st.done,.st.cur{color:var(--ink)}.st.done i{background:var(--brand)}.st.done::before,.st.cur::before{background:var(--brand)}.st.cur i{background:var(--accent);color:#3a2600;box-shadow:0 0 0 4px rgba(242,165,22,.25)}
+.st.x i{background:var(--bad)}.st.x{color:var(--bad)}
+.chat{background:#efe9e0;background-image:radial-gradient(#e6dfd3 1px,transparent 1px);background-size:14px 14px;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--line)}
+.bub{max-width:78%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.45;white-space:pre-wrap;box-shadow:0 1px 1px rgba(0,0,0,.1)}
+.bub.in{background:#fff;align-self:flex-start;border-top-left-radius:3px}.bub.out{background:#d9fdd3;align-self:flex-end;border-top-right-radius:3px}
+.bub small{display:block;text-align:right;color:#6b7a73;font-size:11px;margin-top:4px}.bub.sys{align-self:center;background:#fff4d6;color:#7a5200;font-size:12.5px;max-width:92%;text-align:center}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.pills button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer;color:var(--mute)}.pills button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+@media(max-width:900px){.rule{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -138,7 +169,7 @@ back:'<path d="M15 6l-6 6 6 6"/>'};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]||''}</svg>`;
 const inr = n => 'Rs ' + Number(n || 0).toLocaleString('en-IN', {maximumFractionDigits: 0});
 const when = t => t ? new Date(t).toLocaleString('en-IN', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
-let S = {user:null, tab:'today', order:null, cust:null, po:null};
+let S = {user:null, tab:'today', order:null, cust:null, po:null, adm:'rules', of:'all'};
 function toast(m, bad){const t=$('#toast');t.textContent=m;t.className=bad?'bad':'';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',bad?6000:3200)}
 async function rpc(fn, args, okMsg){ const {data, error} = await sb.rpc(fn, args||{}); if(error){toast(error.message,true);throw error} if(okMsg) toast(okMsg); return data }
 async function q(p){ const {data, error} = await p; if(error){toast(error.message,true);throw error} return data }
@@ -147,7 +178,7 @@ const stChip = s => `<span class="chip ${/CANCEL|FAILED|ERROR/.test(s)?'bad':/NE
 /* ---------- shell ---------- */
 const TITLES={today:'Today',orders:'Orders',stock:'Stock & purchasing',cust:'Customers',settings:'Rules'};
 function shell(inner){
-  const tabs=[['today','Today','home'],['orders','Orders','orders'],['stock','Stock & purchasing','stock'],['cust','Customers','cust'],['auto','Automation','bolt'],['settings','Rules','rules']];
+  const tabs=[['today','Today','home'],['orders','Orders','orders'],['stock','Stock & purchasing','stock'],['cust','Customers','cust'],['auto','Automation','bolt'],['settings','Admin','rules']];
   const nm=(S.user.email||'').split('@')[0].replace(/[._0-9]+/g,' ').trim()||'Owner', ini=nm.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()||'O';
   app.innerHTML=`<div class="layout"><aside class="side"><div class="brand"><span class="logo">${ic('logo')}</span><div><b>Smart Kirana 360</b><small>Owner console</small></div></div>
   <nav>${tabs.map(([k,l,i])=>`<button data-t="${k}" class="${S.tab===k?'on':''}" title="${l}">${ic(i)}<span>${l}</span></button>`).join('')}</nav>
@@ -225,22 +256,27 @@ async function viewOrders(){
     if(id==null) return toast('No order lines found in that message');S.order=id;render()};
 }
 async function viewOrder(id){
-  const [o, items, reply] = await Promise.all([
-    q(sb.from('orders').select('order_id,status,channel,created_at,total_inr,approved_by,customers(name,phone)').eq('order_id',id).single()),
+  const [o, items, reply, inm, outm] = await Promise.all([
+    q(sb.from('orders').select('order_id,status,channel,created_at,total_inr,approved_by,customer_id,customers(name,phone)').eq('order_id',id).single()),
     q(sb.from('order_items').select('order_item_id,raw_text,sku_id,confirmed_qty,match,confidence,requested_qty,requested_unit,skus(brand,product_name,pack_value,unit,selling_price),order_exceptions(etype,detail,suggested_sku_id,resolved)').eq('order_id',id).order('order_item_id')),
-    sb.rpc('fn_draft_reply',{p_order_id:id}).then(r=>r.data||'')]);
+    sb.rpc('fn_draft_reply',{p_order_id:id}).then(r=>r.data||''),
+    q(sb.from('incoming_messages').select('raw_text,received_at,customer_id').order('message_id',{ascending:false}).limit(300)),
+    q(sb.from('message_outbox').select('body,status,audience,kind,created_at,sent_at').eq('order_id',id).order('outbox_id'))]);
+  const cid=o.customer_id;
   const editable=['EXTRACTED','NEEDS_REVIEW','PENDING_CUSTOMER'].includes(o.status);
   const unresolved=items.filter(i=>i.confirmed_qty==null).length;
   const sk=i=>i.skus?`${esc(i.skus.brand)} ${esc(i.skus.product_name)} ${+i.skus.pack_value} ${esc(i.skus.unit)} · ${inr(i.skus.selling_price)}`:'<span class="note">no product yet</span>';
   shell(`<button class="back" id="bk">&larr; All orders</button><h2>Order #${o.order_id} · ${esc(o.customers?.name)} ${stChip(o.status)}</h2>
   <p class="note">${esc(o.customers?.phone)} · via ${esc(o.channel.toLowerCase())} · ${when(o.created_at)}${o.approved_by?' · approved by '+esc(o.approved_by):''}${o.total_inr?' · total '+inr(o.total_inr):''}</p>
+  ${stepper(o.status)}
   <div class="card"><table><thead><tr><th>Customer wrote</th><th>Matched to</th><th>Qty</th><th>Needs attention</th><th></th></tr></thead><tbody>
   ${items.map(i=>{const ex=(i.order_exceptions||[]).filter(e=>!e.resolved);return `<tr><td>${esc(i.raw_text)}</td><td>${sk(i)}</td>
    <td class="num">${i.confirmed_qty==null?'-':i.confirmed_qty}</td>
    <td>${i.confirmed_qty===0?'<span class="chip mute">dropped</span>':ex.length?ex.map(e=>`<span class="chip warn">${esc(e.etype.toLowerCase().replace('_',' '))}</span> <span class="note">${esc(e.detail)}</span>`).join('<br>'):i.confirmed_qty!=null?'<span class="chip">ok</span>':'<span class="chip warn">needs review</span>'}</td>
    <td>${editable&&i.confirmed_qty==null||editable&&ex.length?`<button class="b sec" data-r="${i.order_item_id}" data-s="${i.sku_id||''}" data-q="${['g','ml','kg','l'].includes(i.requested_unit)?1:(i.requested_qty||1)}">Fix</button> <button class="b sec" data-d="${i.order_item_id}">Drop</button>`:''}</td></tr>`}).join('')}</tbody></table>
   <div id="fix"></div></div>
-  <div class="card"><h3 style="margin-top:0">Reply to the customer (draft)</h3><pre class="reply">${esc(reply)}</pre></div>
+  <div class="card"><h3 style="margin-top:0">Conversation</h3>${convo(o,items,inm,outm)}</div>
+  ${['EXTRACTED','NEEDS_REVIEW','PENDING_CUSTOMER'].includes(o.status)?`<div class="card"><h3 style="margin-top:0">Suggested reply (not sent until you approve)</h3><pre class="reply">${esc(reply)}</pre></div>`:''}
   <div class="row">
    ${o.status==='PENDING_CUSTOMER'?`<button class="b" id="yes">Customer said yes</button><button class="b sec" id="no">Customer said no</button>`:''}
    ${['EXTRACTED','NEEDS_REVIEW'].includes(o.status)?`<button class="b" id="ok" ${unresolved?'disabled title="Fix or drop the open lines first"':''}>Approve order</button>`:''}
@@ -256,6 +292,25 @@ async function viewOrder(id){
   act('#cx',()=>rpc('fn_cancel_order',{p_order_id:id,p_reason:'cancelled by owner'},'Order cancelled'));
   app.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{try{await rpc('fn_drop_item',{p_item_id:+b.dataset.d},'Line dropped')}catch(e){}render()});
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>fixPanel(+b.dataset.r,b.dataset.s,b.dataset.q));
+}
+function stepper(st){
+  const flow=[['Received','EXTRACTED'],['Reviewed','NEEDS_REVIEW'],['Approved','CONFIRMED'],['Billed','COMPLETED']];
+  if(st==='CANCELLED')return `<div class="steps"><div class="st done"><i>&#10003;</i>Received</div><div class="st x"><i>&times;</i>Cancelled</div></div>`;
+  const idx={EXTRACTED:1,NEEDS_REVIEW:1,PENDING_CUSTOMER:1,CONFIRMED:2,COMPLETED:3}[st]??1;
+  return `<div class="steps">${flow.map((f,n)=>`<div class="st ${n<idx||st==='COMPLETED'?'done':n===idx?'cur':''}"><i>${n<idx||st==='COMPLETED'?'&#10003;':n+1}</i>${f[0]}</div>`).join('')}</div>`;
+}
+function convo(o,items,inm,outm){
+  const t0=new Date(o.created_at).getTime();
+  const ins=inm.filter(m=>m.customer_id===o.customer_id&&Math.abs(new Date(m.received_at)-t0)<10*60000).reverse();
+  const b=[];
+  if(ins.length)ins.forEach(m=>b.push(`<div class="bub in">${esc(m.raw_text)}<small>${when(m.received_at)}</small></div>`));
+  else b.push(`<div class="bub in">${items.map(i=>esc(i.raw_text)).join('\n')}<small>${when(o.created_at)}</small></div>`);
+  b.push(`<div class="bub sys">System read ${items.length} line(s) and matched them against the catalogue</div>`);
+  outm.forEach(m=>{const own=m.audience==='OWNER';
+    b.push(`<div class="bub ${own?'sys':'out'}">${own?'Owner alert: ':''}${esc(m.body)}<small>${m.status==='SENT'?'sent '+when(m.sent_at):m.status==='HELD'?'held (demo mode, not sent)':m.status.toLowerCase()}</small></div>`)});
+  if(!outm.length&&['CONFIRMED','COMPLETED'].includes(o.status))b.push(`<div class="bub sys">Confirmation will be queued here once automation is connected</div>`);
+  if(o.approved_by)b.push(`<div class="bub sys">Approved by ${esc(o.approved_by)}</div>`);
+  return `<div class="chat">${b.join('')}</div>`;
 }
 function fixPanel(itemId, skuId, qty){
   $('#fix').innerHTML=`<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><b>Choose the product for this line</b><div class="row" style="margin-top:6px"><input id="fs" placeholder="search product or brand" style="min-width:220px"><button class="b sec" id="fgo">Search</button></div><div id="fres" class="note" style="margin-top:6px"></div></div>`;
@@ -359,13 +414,82 @@ async function viewAuto(){
   $('#dg').onclick=async()=>{await rpc('fn_queue_digest');toast('Summary queued. It will arrive on Telegram within a minute.');render()};
 }
 
-/* ---------- Rules ---------- */
+/* ---------- Admin console ---------- */
+const STEP_OF=(k,min,max,def)=>Number.isInteger(+min)&&Number.isInteger(+max)&&Number.isInteger(+def)?1:(+max-+min<=1?0.01:0.1);
+const fmtv=(r,v)=>r.kind==='switch'?(+v?'On':'Off'):`${+(+v).toFixed(2)}`;
 async function viewSettings(){
-  const rows=await q(sb.from('app_settings').select('key,value,note').order('key'));
-  shell(`<h2>Rules the system follows</h2><p class="note">These numbers decide when the system trusts its own reading and when it asks you. Lower the match score and it automates more but makes more mistakes. Owner only.</p>
-  <div class="card"><table><thead><tr><th>Rule</th><th>Value</th><th>What it does</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.key)}</td><td><input type="number" step="any" value="${r.value}" data-k="${esc(r.key)}" style="width:90px"></td><td class="note">${esc(r.note||'')}</td></tr>`).join('')}</tbody></table>
-  <div class="row" style="margin-top:10px"><button class="b" id="sv">Save changes</button></div></div>`);
-  $('#sv').onclick=async()=>{for(const i of app.querySelectorAll('input[data-k]')){const {error}=await sb.from('app_settings').update({value:+i.value}).eq('key',i.dataset.k);if(error)return toast(error.message,true)}toast('Rules saved')};
+  if(S.user.app_metadata?.app_role!=='owner'){shell(`<h2>Admin console</h2><div class="card"><div class="empty">The admin console is for the shop owner only.</div></div>`);return}
+  const tabs=[['rules','Business rules'],['msg','Messaging'],['team','Team & access'],['shop','Shop profile'],['audit','Change history']];
+  const head=`<h2>Admin console</h2><p class="sub">Control how the system behaves. Every change is checked, limited to a safe range and recorded with your name.</p><div class="seg2">${tabs.map(([k,l])=>`<button data-sub="${k}" class="${S.adm===k?'on':''}">${l}</button>`).join('')}</div>`;
+  let body='';
+  if(S.adm==='rules') body=await admRules(); else if(S.adm==='msg') body=await admMsg(); else if(S.adm==='team') body=await admTeam(); else if(S.adm==='shop') body=await admShop(); else body=await admAudit();
+  shell(head+body);
+  app.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{S.adm=b.dataset.sub;render()});
+  ({rules:wireRules,msg:wireMsg,team:wireTeam,shop:wireShop,audit:()=>{}})[S.adm]();
+}
+let ADM={};
+async function admRules(){
+  const rows=(await q(sb.from('app_settings').select('key,value,note,label,grp,unit,min_v,max_v,default_v,sort,kind').order('sort'))).filter(r=>r.kind!=='switch');
+  ADM.rows=rows; const v=k=>+rows.find(r=>r.key===k).value;
+  const pre=[['cautious','Cautious','Asks you more often. Fewest mistakes.',94,80],['balanced','Balanced','Recommended. Clear matches are automatic.',88,70],['faster','Faster','Accepts more lines on its own. More to double-check.',82,62]];
+  const cur=pre.find(p=>p[3]===v('auto_min_score')&&p[4]===v('review_min_score'));
+  let html=`<div class="card"><h3>How much should the system decide by itself?</h3><div class="preset">${pre.map(p=>`<button data-pre="${p[0]}" class="${cur&&cur[0]===p[0]?'on':''}"><b>${p[1]}</b><span>${p[2]}</span></button>`).join('')}</div>${cur?'':'<p class="note" style="margin:10px 0 0">Custom settings are in use.</p>'}</div>`;
+  for(const g of ['Reading orders','Purchasing','Customers']){
+    html+=`<div class="card"><h3>${g}</h3>`+rows.filter(r=>r.grp===g).map(r=>{const st=STEP_OF(r.key,r.min_v,r.max_v,r.default_v);
+      return `<div class="rule"><div><b>${esc(r.label)}</b><div class="d">${esc(r.note)}</div></div><div><div class="rng"><input type="range" data-k="${r.key}" min="${r.min_v}" max="${r.max_v}" step="${st}" value="${r.value}"><output>${fmtv(r,r.value)} <small>${esc(r.unit)}</small></output></div>
+      <div class="note" style="margin-top:4px">Allowed ${+r.min_v} to ${+r.max_v}. Recommended ${+r.default_v}. ${+r.value!==+r.default_v?`<button class="lnk2" data-reset="${r.key}">Reset to ${+r.default_v}</button>`:'<span class="chip" style="padding:1px 8px">recommended</span>'}</div></div></div>`}).join('')+`</div>`;
+  }
+  return html;
+}
+function wireRules(){
+  app.querySelectorAll('[data-pre]').forEach(b=>b.onclick=async()=>{try{await rpc('fn_apply_preset',{p_name:b.dataset.pre},'Style applied')}catch(e){}render()});
+  app.querySelectorAll('input[type=range]').forEach(i=>{const r=ADM.rows.find(x=>x.key===i.dataset.k),o=i.parentNode.querySelector('output');
+    i.oninput=()=>{o.firstChild.textContent=fmtv(r,i.value)+' '};
+    i.onchange=async()=>{try{await rpc('fn_update_setting',{p_key:r.key,p_value:+i.value,p_reason:'changed in admin console'},`${r.label}: saved`)}catch(e){}render()}});
+  app.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{try{await rpc('fn_reset_setting',{p_key:b.dataset.reset},'Reset to recommended')}catch(e){}render()});
+}
+async function admMsg(){
+  const [st,ob,lg]=await Promise.all([q(sb.from('app_settings').select('value').eq('key','customer_messaging_live').single()),
+    q(sb.from('message_outbox').select('status,audience,sent_at,created_at').order('outbox_id',{ascending:false}).limit(200)),
+    q(sb.from('automation_log').select('workflow,status,logged_at').order('log_id',{ascending:false}).limit(60))]);
+  const live=+st.value===1, last=(f)=>{const x=ob.filter(f).map(m=>m.sent_at).sort().pop();return x?when(x):'never'};
+  const lw=w=>{const x=lg.find(l=>l.workflow===w);return x?when(x.logged_at):'never'};
+  const held=ob.filter(m=>m.status==='HELD').length, failed=ob.filter(m=>m.status==='FAILED').length;
+  return `<div class="card"><div class="row" style="gap:18px;flex-wrap:nowrap"><label class="sw"><input type="checkbox" id="live" ${live?'checked':''}><i></i></label>
+   <div style="flex:1"><h3 style="margin:0">Send real WhatsApp messages to customers</h3><div class="note">${live?'<b style="color:var(--brand-d)">LIVE.</b> Order confirmations and approved suggestions are sent to customers.':'<b style="color:var(--warn)">OFF (demo mode).</b> Customer messages are queued and held; nothing leaves the system. Owner alerts still work.'}</div></div></div>
+   ${live?'':`<p class="note" style="margin:12px 0 0">Turn this on only for a real pilot, with customers who have messaged the shop. ${held} message(s) are being held right now.</p>`}</div>
+  <div class="ints">
+   <div class="card"><h3><span class="dot ${live?'g':'y'}"></span>WhatsApp to customers</h3><div class="note">${live?'Live':'Held (demo mode)'}<br>Last sent: ${last(m=>m.audience==='CUSTOMER'&&m.status==='SENT')}</div></div>
+   <div class="card"><h3><span class="dot ${ob.some(m=>m.audience==='OWNER'&&m.status==='SENT')?'g':''}"></span>Telegram to the owner</h3><div class="note">Alerts and daily summary<br>Last sent: ${last(m=>m.audience==='OWNER'&&m.status==='SENT')}</div></div>
+   <div class="card"><h3><span class="dot ${lg.some(l=>l.workflow==='wa-intake')?'g':''}"></span>Incoming WhatsApp</h3><div class="note">Last order read: ${lw('wa-intake')}</div></div>
+   <div class="card"><h3><span class="dot ${lg.some(l=>l.workflow==='nightly-ops')?'g':''}"></span>Nightly job</h3><div class="note">Reorder and subscription drafts<br>Last run: ${lw('nightly-ops')}</div></div>
+   <div class="card"><h3><span class="dot ${failed?'r':'g'}"></span>Delivery problems</h3><div class="note">${failed} failed message(s). <a href="#" id="goauto" style="color:var(--brand-d);font-weight:600">Open the queue</a></div></div></div>`;
+}
+function wireMsg(){
+  const sw=$('#live');sw.onchange=async()=>{const on=sw.checked;
+    if(on&&!confirm('Go live? Real WhatsApp messages will be sent to customers. Do this only for a real pilot.')){sw.checked=false;return}
+    try{await rpc('fn_update_setting',{p_key:'customer_messaging_live',p_value:on?1:0,p_reason:on?'went live':'back to demo mode'},on?'Customer messaging is LIVE':'Back to demo mode')}catch(e){}render()};
+  const g=$('#goauto');if(g)g.onclick=e=>{e.preventDefault();S.tab='auto';render()};
+}
+async function admTeam(){
+  const team=await q(sb.rpc('fn_team')); ADM.team=team;
+  return `<div class="card"><h3>People with access</h3><div class="tw"><table><thead><tr><th>Person</th><th>Role</th><th>Status</th><th>Last sign-in</th></tr></thead><tbody>
+  ${team.map(u=>{const me=u.user_id===S.user.id;return `<tr><td><b>${esc(u.email)}</b>${me?' <span class="chip mute">you</span>':''}</td><td>${me?`<span class="chip">${esc(u.role)}</span>`:`<select data-u="${u.user_id}"><option value="owner" ${u.role==='owner'?'selected':''}>Owner</option><option value="staff" ${u.role==='staff'?'selected':''}>Staff</option><option value="none" ${u.role==='none'?'selected':''}>No access</option></select>`}</td><td>${u.confirmed?'<span class="chip">active</span>':'<span class="chip warn">invited</span>'}</td><td>${u.last_sign_in_at?when(u.last_sign_in_at):'<span class="note">never</span>'}</td></tr>`}).join('')}</tbody></table></div>
+  <p class="note" style="margin:12px 0 0"><b>Owner</b> sees everything and changes settings. <b>Staff</b> can handle orders and stock but cannot see sales, margins, consent records or the admin console. A role change takes effect at the person's next sign-in. To add someone, send an invitation from your Supabase project (Authentication, Users), then choose their role here.</p></div>`;
+}
+function wireTeam(){app.querySelectorAll('select[data-u]').forEach(sel=>sel.onchange=async()=>{try{await rpc('fn_set_role',{p_user:sel.dataset.u,p_role:sel.value},'Role updated')}catch(e){}render()})}
+async function admShop(){
+  const st=await q(sb.from('stores').select('name,gstin,address,phone').eq('store_id',1).single());
+  return `<div class="card"><h3>Shop profile</h3><p class="note">The shop name appears at the end of every message customers receive.</p><div class="form">
+   <div><label>Shop name</label><input id="sn" value="${esc(st.name)}"></div><div><label>GSTIN</label><input id="sg" value="${esc(st.gstin||'')}" placeholder="27ABCDE1234F1Z5"></div>
+   <div><label>Address</label><textarea id="sa" style="min-height:70px">${esc(st.address||'')}</textarea></div><div><label>Shop phone</label><input id="sp" value="${esc(st.phone||'')}" placeholder="+91..."></div>
+   <div><button class="b" id="ssv">Save shop profile</button></div></div></div>`;
+}
+function wireShop(){$('#ssv').onclick=async()=>{try{await rpc('fn_update_shop',{p_name:$('#sn').value,p_gstin:$('#sg').value,p_address:$('#sa').value,p_phone:$('#sp').value},'Shop profile saved')}catch(e){}render()}}
+async function admAudit(){
+  const rows=await q(sb.from('settings_audit').select('audit_id,setting,old_value,new_value,changed_by,changed_at,reason').order('audit_id',{ascending:false}).limit(60));
+  return `<div class="card"><h3>Who changed what</h3><div class="tw"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th>From</th><th>To</th><th>Why</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${when(r.changed_at)}</td><td>${esc(r.changed_by)}</td><td>${esc(r.setting)}</td><td class="note">${esc(r.old_value??'')}</td><td><b>${esc(r.new_value??'')}</b></td><td class="note">${esc(r.reason||'')}</td></tr>`).join('')||'<tr><td colspan="6"><div class="empty">No changes yet. Every change to a rule, the shop profile or access appears here.</div></td></tr>'}</tbody></table></div></div>`;
 }
 
 /* ---------- set password (first invite, or reset link) ---------- */
