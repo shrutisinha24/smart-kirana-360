@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Kirana 360 - Owner Console</title>
+<meta name="description" content="Owner console for a neighbourhood kirana: WhatsApp orders, approvals, stock, purchasing and repeat customers. Simulated data.">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2521;--mute:#66706a;--line:#e3dfd5;--brand:#1f6f54;--brand-d:#165740;--warn:#b45309;--bad:#b3261e;--ok:#1f6f54;--chip:#eef3ef}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--brand);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:650}header .sp{flex:1}header small{opacity:.85}
+nav{display:flex;gap:4px;flex-wrap:wrap;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{border:0;background:none;padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer;color:var(--mute)}
+nav button.on{background:var(--chip);color:var(--brand-d);font-weight:650}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h2{font-size:18px;margin:4px 0 12px}h3{font-size:15px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.kpi b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.kpi span{color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}tr.click{cursor:pointer}tr.click:hover{background:#faf8f3}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:var(--chip);color:var(--brand-d);white-space:nowrap}
+.chip.warn{background:#fdf0dc;color:var(--warn)}.chip.bad{background:#fbe5e3;color:var(--bad)}.chip.mute{background:#eee;color:#555}
+button.b,select,input,textarea{font:inherit}
+button.b{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer}button.b:hover{background:var(--brand-d)}
+button.b.sec{background:#fff;color:var(--brand-d);border:1px solid var(--brand)}button.b.bad{background:var(--bad)}button.b:disabled{opacity:.5;cursor:default}
+input,select,textarea{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;max-width:100%}textarea{width:100%;min-height:92px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row.sp>*:first-child{flex:1}
+.note{color:var(--mute);font-size:13px}.err{color:var(--bad)}.okmsg{color:var(--ok)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2521;color:#fff;padding:10px 16px;border-radius:10px;max-width:90vw;display:none;z-index:20}
+#toast.bad{background:var(--bad)}
+.login{max-width:360px;margin:12vh auto;text-align:center}.login .card{text-align:left}.login label{display:block;margin:8px 0 3px;font-size:13px;color:var(--mute)}.login input{width:100%}
+pre.reply{white-space:pre-wrap;background:#f1f6f2;border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.5 ui-monospace,Menlo,monospace}
+.back{background:none;border:0;color:var(--brand-d);cursor:pointer;padding:0;font:inherit;margin-bottom:8px}
+@media(max-width:640px){main{padding:10px}th:nth-child(n+5),td:nth-child(n+5){display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://bwtvmbljbljabfpieibl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_eqlx5IMK7Y55V4y9bY5rbg_aTGnmCB_";   // publishable key: safe in a browser, protected by row-level security
+const sb = window.__SB_STUB__ || supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = n => 'Rs ' + Number(n || 0).toLocaleString('en-IN', {maximumFractionDigits: 0});
+const when = t => t ? new Date(t).toLocaleString('en-IN', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
+let S = {user:null, tab:'today', order:null, cust:null, po:null};
+function toast(m, bad){const t=$('#toast');t.textContent=m;t.className=bad?'bad':'';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',bad?6000:3200)}
+async function rpc(fn, args, okMsg){ const {data, error} = await sb.rpc(fn, args||{}); if(error){toast(error.message,true);throw error} if(okMsg) toast(okMsg); return data }
+async function q(p){ const {data, error} = await p; if(error){toast(error.message,true);throw error} return data }
+const stChip = s => `<span class="chip ${/CANCEL/.test(s)?'bad':/NEEDS|PENDING|DRAFT/.test(s)?'warn':/COMPLETED|RECEIVED/.test(s)?'':'mute'}">${esc(String(s).replace('_',' ').toLowerCase())}</span>`;
+
+/* ---------- shell ---------- */
+function shell(inner){
+  const tabs=[['today','Today'],['orders','Orders'],['stock','Stock & purchasing'],['cust','Customers'],['settings','Rules']];
+  app.innerHTML=`<header><h1>Smart Kirana 360</h1><small>Owner console · simulated data</small><span class="sp"></span><small>${esc(S.user.email)} (${esc(S.role)})</small><button class="b sec" id="out" style="padding:4px 10px">Sign out</button></header>
+  <nav>${tabs.map(([k,l])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${l}</button>`).join('')}</nav><main>${inner}</main>`;
+  app.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.order=null;S.cust=null;S.po=null;render()});
+  $('#out').onclick=async()=>{await sb.auth.signOut();S.user=null;render()};
+}
+function login(msg){
+  app.innerHTML=`<div class="login"><h1 style="color:var(--brand-d)">Smart Kirana 360</h1><p class="note">Owner console. Sign in with the account the shop owner was given.</p>
+  <div class="card"><label>Email</label><input id="em" type="email" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="current-password">
+  <p class="err" id="lm">${esc(msg||'')}</p><button class="b" id="go" style="width:100%">Sign in</button></div></div>`;
+  const go=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error){$('#lm').textContent=error.message;return}boot()};
+  $('#go').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+
+/* ---------- Today ---------- */
+async function viewToday(){
+  const [orders, sales, plan, pos] = await Promise.all([
+    q(sb.from('orders').select('order_id,status,total_inr,created_at').order('created_at',{ascending:false}).limit(500)),
+    q(sb.from('v_daily_sales').select('day,bills,revenue').order('day',{ascending:false}).limit(14)),
+    q(sb.rpc('fn_reorder_plan')), q(sb.from('purchase_orders').select('po_id,status'))]);
+  const cnt = st => orders.filter(o=>o.status===st).length;
+  const open = orders.filter(o=>['EXTRACTED','NEEDS_REVIEW','PENDING_CUSTOMER'].includes(o.status)).length;
+  const last7 = sales.slice(0,7), rev7 = last7.reduce((a,r)=>a+Number(r.revenue),0), bills7 = last7.reduce((a,r)=>a+Number(r.bills),0);
+  const max = Math.max(1,...sales.map(r=>Number(r.revenue)));
+  shell(`<h2>Today</h2><div class="grid">
+   <div class="card kpi"><b>${open}</b><span>orders waiting for you</span></div>
+   <div class="card kpi"><b>${plan.length}</b><span>items to reorder</span></div>
+   <div class="card kpi"><b>${pos.filter(p=>p.status==='DRAFT').length}</b><span>purchase orders to approve</span></div>
+   <div class="card kpi"><b>${inr(rev7)}</b><span>sales, last 7 recorded days (${bills7} bills)</span></div></div>
+   <div class="card"><h3 style="margin-top:0">Sales by day</h3>${sales.slice().reverse().map(r=>`<div class="row" style="gap:10px;margin:3px 0"><span class="note" style="width:62px">${esc(r.day.slice(5))}</span><div style="background:var(--brand);height:12px;border-radius:4px;width:${Math.round(Number(r.revenue)/max*70)}%"></div><span class="note">${inr(r.revenue)}</span></div>`).join('')}</div>
+   <p class="note">Statuses: ${['EXTRACTED','NEEDS_REVIEW','PENDING_CUSTOMER','CONFIRMED','COMPLETED','CANCELLED'].map(s=>`${s.toLowerCase().replace('_',' ')} ${cnt(s)}`).join(' · ')}</p>`);
+}
+
+/* ---------- Orders ---------- */
+async function viewOrders(){
+  if(S.order) return viewOrder(S.order);
+  const [orders, custs] = await Promise.all([
+    q(sb.from('orders').select('order_id,status,channel,created_at,total_inr,customers(name)').order('created_at',{ascending:false}).limit(60)),
+    q(sb.from('customers').select('customer_id,name,phone').order('name'))]);
+  shell(`<h2>Orders</h2>
+  <div class="card"><h3 style="margin-top:0">Paste a customer's WhatsApp message</h3><p class="note">Simulates a message arriving (Stage A). The system reads the list and prepares a draft; nothing is final until you approve.</p>
+  <div class="row"><select id="cu">${custs.map(c=>`<option value="${esc(c.phone)}">${esc(c.name)} · ${esc(c.phone)}</option>`).join('')}</select></div>
+  <textarea id="msg" placeholder="e.g.&#10;2 kg atta&#10;1l amul taaza milk&#10;parle g 100g&#10;aadha kilo cheeni"></textarea>
+  <div class="row"><button class="b" id="send">Read message &amp; draft order</button></div></div>
+  <div class="card"><table><thead><tr><th>#</th><th>Customer</th><th>Status</th><th>Via</th><th class="num">Total</th><th>Received</th></tr></thead><tbody>
+  ${orders.map(o=>`<tr class="click" data-o="${o.order_id}"><td>${o.order_id}</td><td>${esc(o.customers?.name)}</td><td>${stChip(o.status)}</td><td>${esc(o.channel.toLowerCase())}</td><td class="num">${o.total_inr?inr(o.total_inr):''}</td><td>${when(o.created_at)}</td></tr>`).join('')}</tbody></table></div>`);
+  app.querySelectorAll('tr[data-o]').forEach(r=>r.onclick=()=>{S.order=+r.dataset.o;render()});
+  $('#send').onclick=async()=>{const t=$('#msg').value.trim();if(!t)return toast('Type or paste a message first',true);
+    const id=await rpc('fn_process_message',{p_wa_id:'APP-'+crypto.randomUUID(),p_phone:$('#cu').value,p_text:t});
+    if(id==null) return toast('No order lines found in that message');S.order=id;render()};
+}
+async function viewOrder(id){
+  const [o, items, reply] = await Promise.all([
+    q(sb.from('orders').select('order_id,status,channel,created_at,total_inr,approved_by,customers(name,phone)').eq('order_id',id).single()),
+    q(sb.from('order_items').select('order_item_id,raw_text,sku_id,confirmed_qty,match,confidence,requested_qty,requested_unit,skus(brand,product_name,pack_value,unit,selling_price),order_exceptions(etype,detail,suggested_sku_id,resolved)').eq('order_id',id).order('order_item_id')),
+    sb.rpc('fn_draft_reply',{p_order_id:id}).then(r=>r.data||'')]);
+  const editable=['EXTRACTED','NEEDS_REVIEW','PENDING_CUSTOMER'].includes(o.status);
+  const unresolved=items.filter(i=>i.confirmed_qty==null).length;
+  const sk=i=>i.skus?`${esc(i.skus.brand)} ${esc(i.skus.product_name)} ${+i.skus.pack_value} ${esc(i.skus.unit)} · ${inr(i.skus.selling_price)}`:'<span class="note">no product yet</span>';
+  shell(`<button class="back" id="bk">&larr; All orders</button><h2>Order #${o.order_id} · ${esc(o.customers?.name)} ${stChip(o.status)}</h2>
+  <p class="note">${esc(o.customers?.phone)} · via ${esc(o.channel.toLowerCase())} · ${when(o.created_at)}${o.approved_by?' · approved by '+esc(o.approved_by):''}${o.total_inr?' · total '+inr(o.total_inr):''}</p>
+  <div class="card"><table><thead><tr><th>Customer wrote</th><th>Matched to</th><th>Qty</th><th>Needs attention</th><th></th></tr></thead><tbody>
+  ${items.map(i=>{const ex=(i.order_exceptions||[]).filter(e=>!e.resolved);return `<tr><td>${esc(i.raw_text)}</td><td>${sk(i)}</td>
+   <td class="num">${i.confirmed_qty==null?'-':i.confirmed_qty}</td>
+   <td>${i.confirmed_qty===0?'<span class="chip mute">dropped</span>':ex.length?ex.map(e=>`<span class="chip warn">${esc(e.etype.toLowerCase().replace('_',' '))}</span> <span class="note">${esc(e.detail)}</span>`).join('<br>'):i.confirmed_qty!=null?'<span class="chip">ok</span>':'<span class="chip warn">needs review</span>'}</td>
+   <td>${editable&&i.confirmed_qty==null||editable&&ex.length?`<button class="b sec" data-r="${i.order_item_id}" data-s="${i.sku_id||''}" data-q="${['g','ml','kg','l'].includes(i.requested_unit)?1:(i.requested_qty||1)}">Fix</button> <button class="b sec" data-d="${i.order_item_id}">Drop</button>`:''}</td></tr>`}).join('')}</tbody></table>
+  <div id="fix"></div></div>
+  <div class="card"><h3 style="margin-top:0">Reply to the customer (draft)</h3><pre class="reply">${esc(reply)}</pre></div>
+  <div class="row">
+   ${o.status==='PENDING_CUSTOMER'?`<button class="b" id="yes">Customer said yes</button><button class="b sec" id="no">Customer said no</button>`:''}
+   ${['EXTRACTED','NEEDS_REVIEW'].includes(o.status)?`<button class="b" id="ok" ${unresolved?'disabled title="Fix or drop the open lines first"':''}>Approve order</button>`:''}
+   ${o.status==='CONFIRMED'?`<select id="pm"><option>UPI</option><option>CASH</option><option>CARD</option><option>UDHAAR</option></select><button class="b" id="bill">Bill &amp; complete</button>`:''}
+   ${['COMPLETED','CANCELLED'].includes(o.status)?'':`<button class="b bad" id="cx">Cancel order</button>`}
+  </div>${unresolved&&editable?`<p class="note">${unresolved} line(s) still need a decision before you can approve.</p>`:''}`);
+  $('#bk').onclick=()=>{S.order=null;render()};
+  const act=(sel,fn)=>{const b=$(sel);if(b)b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){}render()}};
+  act('#yes',()=>rpc('fn_customer_reply',{p_order_id:id,p_accepted:true},'Marked as accepted'));
+  act('#no',()=>rpc('fn_customer_reply',{p_order_id:id,p_accepted:false},'Order cancelled'));
+  act('#ok',()=>rpc('fn_confirm_order',{p_order_id:id,p_approver:S.user.email},'Approved. Stock reserved.'));
+  act('#bill',async()=>{const sid=await rpc('fn_complete_order',{p_order_id:id,p_method:$('#pm').value});toast('Billed. Invoice generated.')});
+  act('#cx',()=>rpc('fn_cancel_order',{p_order_id:id,p_reason:'cancelled by owner'},'Order cancelled'));
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{try{await rpc('fn_drop_item',{p_item_id:+b.dataset.d},'Line dropped')}catch(e){}render()});
+  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>fixPanel(+b.dataset.r,b.dataset.s,b.dataset.q));
+}
+function fixPanel(itemId, skuId, qty){
+  $('#fix').innerHTML=`<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><b>Choose the product for this line</b><div class="row" style="margin-top:6px"><input id="fs" placeholder="search product or brand" style="min-width:220px"><button class="b sec" id="fgo">Search</button></div><div id="fres" class="note" style="margin-top:6px"></div></div>`;
+  const run=async()=>{const t=$('#fs').value.trim();if(t.length<2)return;
+    const d=await q(sb.from('skus').select('sku_id,brand,product_name,pack_value,unit,selling_price').eq('active',true).or(`product_name.ilike.%${t}%,brand.ilike.%${t}%`).limit(12));
+    $('#fres').innerHTML=d.length?d.map(s=>`<div class="row" style="margin:3px 0"><span style="flex:1">${esc(s.brand)} ${esc(s.product_name)} ${+s.pack_value} ${esc(s.unit)} · ${inr(s.selling_price)}</span><input type="number" min="1" value="${Math.max(1,Math.round(qty))}" style="width:64px" data-q="${s.sku_id}"><button class="b" data-p="${s.sku_id}">Use</button></div>`).join(''):'No match.';
+    $('#fres').querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{const n=+$(`input[data-q="${b.dataset.p}"]`).value;try{await rpc('fn_resolve_item',{p_item_id:itemId,p_sku_id:+b.dataset.p,p_qty:n},'Line updated')}catch(e){}render()})};
+  $('#fgo').onclick=run;$('#fs').onkeydown=e=>{if(e.key==='Enter')run()};$('#fs').focus();
+}
+
+/* ---------- Stock & purchasing ---------- */
+async function viewStock(){
+  if(S.po) return viewPO(S.po);
+  const [plan, pos, stock] = await Promise.all([q(sb.rpc('fn_reorder_plan')), q(sb.from('purchase_orders').select('po_id,status,po_date,expected_on,total_inr,suppliers(name)').order('po_id',{ascending:false}).limit(25)),
+    q(sb.from('v_stock_position').select('sku_id,brand,product_name,pack_value,unit,available_qty,reorder_point').order('available_qty').limit(15))]);
+  const names=Object.fromEntries(stock.map(s=>[s.sku_id,s]));
+  const need=plan.length?await q(sb.from('skus').select('sku_id,brand,product_name,pack_value,unit').in('sku_id',plan.map(p=>p.sku_id))):[];
+  const nm=Object.fromEntries(need.map(s=>[s.sku_id,s]));
+  shell(`<h2>Stock &amp; purchasing</h2>
+  <div class="card"><div class="row sp"><h3 style="margin:0">Running low (${plan.length})</h3><button class="b" id="mk" ${plan.length?'':'disabled'}>Draft purchase orders</button></div>
+  <p class="note">Worked out from sales speed, supplier lead time and safety stock. Items already on an open order are netted off. Drafting never spends money.</p>
+  <table><thead><tr><th>Item</th><th class="num">In stock</th><th class="num">On order</th><th class="num">Suggested qty</th></tr></thead><tbody>${plan.map(p=>{const s=nm[p.sku_id]||{};return `<tr><td>${esc(s.brand)} ${esc(s.product_name)} ${+s.pack_value} ${esc(s.unit)}</td><td class="num">${p.available}</td><td class="num">${p.on_order}</td><td class="num"><b>${p.qty}</b></td></tr>`}).join('')||'<tr><td colspan="4" class="note">Nothing needs reordering.</td></tr>'}</tbody></table></div>
+  <div class="card"><h3 style="margin-top:0">Purchase orders</h3><table><thead><tr><th>#</th><th>Supplier</th><th>Status</th><th class="num">Value</th><th>Expected</th></tr></thead><tbody>${pos.map(p=>`<tr class="click" data-p="${p.po_id}"><td>${p.po_id}</td><td>${esc(p.suppliers?.name)}</td><td>${stChip(p.status)}</td><td class="num">${inr(p.total_inr)}</td><td>${esc(p.expected_on||'')}</td></tr>`).join('')}</tbody></table></div>`);
+  app.querySelectorAll('tr[data-p]').forEach(r=>r.onclick=()=>{S.po=+r.dataset.p;render()});
+  $('#mk').onclick=async()=>{const n=await rpc('fn_create_po_drafts');toast(n?`${n} draft purchase order(s) created`:'No new drafts needed');render()};
+}
+async function viewPO(id){
+  const [po, lines, rec] = await Promise.all([q(sb.from('purchase_orders').select('po_id,status,po_date,expected_on,total_inr,approved_by,suppliers(name,min_order_inr)').eq('po_id',id).single()),
+    q(sb.from('purchase_order_items').select('sku_id,qty,unit_cost,skus(brand,product_name,pack_value,unit,shelf_life_days)').eq('po_id',id).order('sku_id')),
+    q(sb.from('goods_receipts').select('receipt_id,goods_receipt_items(sku_id,received_qty)').eq('po_id',id))]);
+  const got={};rec.forEach(r=>r.goods_receipt_items.forEach(i=>got[i.sku_id]=(got[i.sku_id]||0)+i.received_qty));
+  const tot=lines.reduce((a,l)=>a+l.qty*l.unit_cost,0), below=tot<(po.suppliers?.min_order_inr||0);
+  shell(`<button class="back" id="bk">&larr; All purchase orders</button><h2>Purchase order #${po.po_id} · ${esc(po.suppliers?.name)} ${stChip(po.status)}</h2>
+  <p class="note">Expected ${esc(po.expected_on||'')} · supplier minimum ${inr(po.suppliers?.min_order_inr)}${po.approved_by?' · approved by '+esc(po.approved_by):''}</p>
+  <div class="card"><table><thead><tr><th>Item</th><th class="num">Ordered</th><th class="num">Received</th><th class="num">Unit cost</th></tr></thead><tbody>${lines.map(l=>`<tr><td>${esc(l.skus.brand)} ${esc(l.skus.product_name)} ${+l.skus.pack_value} ${esc(l.skus.unit)}${l.skus.shelf_life_days?' <span class="chip mute">perishable</span>':''}</td><td class="num">${l.qty}</td><td class="num">${got[l.sku_id]||0}</td><td class="num">${inr(l.unit_cost)}</td></tr>`).join('')}
+  <tr><td><b>Total</b></td><td></td><td></td><td class="num"><b>${inr(tot)}</b></td></tr></tbody></table>${below&&po.status==='DRAFT'?'<p class="err">Below the supplier minimum: it cannot be approved until it reaches the minimum.</p>':''}</div>
+  <div class="row">${po.status==='DRAFT'?`<button class="b" id="ap" ${below?'disabled':''}>Approve spend</button>`:''}${po.status==='APPROVED'?'<button class="b" id="sd">Mark as sent to supplier</button>':''}
+  ${['DRAFT','APPROVED','SENT'].includes(po.status)?'<button class="b bad" id="cx">Cancel</button>':''}</div>
+  ${['SENT','PARTIALLY_RECEIVED'].includes(po.status)?`<div class="card" style="margin-top:14px"><h3 style="margin-top:0">Goods arrived</h3><p class="note">Receive everything still outstanding. Enter the batch number and expiry printed on the delivery; list any damaged units.</p>
+  <div class="row"><input id="bn" placeholder="batch no" value="B${new Date().toISOString().slice(5,10).replace('-','')}"><input id="ex" type="date" value="${new Date(Date.now()+180*864e5).toISOString().slice(0,10)}"><button class="b" id="rc">Receive all outstanding</button></div></div>`:''}`);
+  $('#bk').onclick=()=>{S.po=null;render()};
+  const act=(sel,fn)=>{const b=$(sel);if(b)b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){}render()}};
+  act('#ap',()=>rpc('fn_approve_po',{p_po_id:id,p_approver:S.user.email},'Purchase order approved'));
+  act('#sd',()=>rpc('fn_send_po',{p_po_id:id},'Marked as sent'));
+  act('#cx',()=>rpc('fn_cancel_po',{p_po_id:id},'Purchase order cancelled'));
+  act('#rc',async()=>{const items=lines.map(l=>({sku_id:l.sku_id,received_qty:l.qty-(got[l.sku_id]||0),accepted_qty:l.qty-(got[l.sku_id]||0),batch_no:$('#bn').value,expiry_date:l.skus.shelf_life_days?$('#ex').value:($('#ex').value||null)})).filter(i=>i.received_qty>0);
+    await rpc('fn_receive_po',{p_po_id:id,p_items:items,p_note:'received in app'},'Goods received into the backroom')});
+}
+
+/* ---------- Customers ---------- */
+async function viewCust(){
+  if(S.cust) return viewCustomer(S.cust);
+  const [custs, lapsed] = await Promise.all([q(sb.from('customers').select('customer_id,name,phone,segment,consent_given').order('name')), q(sb.from('v_lapsed_customers').select('*').order('days_since',{ascending:false}).limit(10))]);
+  shell(`<h2>Customers</h2><div class="card"><div class="row sp"><h3 style="margin:0">Subscriptions</h3><button class="b" id="subs">Create today's subscription drafts</button></div><p class="note">Turns each due subscription into a draft that waits for the customer's yes. Only for customers who gave consent.</p></div>
+  <div class="card"><h3 style="margin-top:0">Gone quiet (consented customers)</h3><table><thead><tr><th>Customer</th><th class="num">Days since last</th><th class="num">Usual gap</th></tr></thead><tbody>${lapsed.map(l=>`<tr class="click" data-c="${l.customer_id}"><td>${esc(l.name)}</td><td class="num">${l.days_since}</td><td class="num">${l.usual_gap_days}</td></tr>`).join('')||'<tr><td colspan="3" class="note">Nobody lapsed.</td></tr>'}</tbody></table></div>
+  <div class="card"><h3 style="margin-top:0">All customers (${custs.length})</h3><table><thead><tr><th>Name</th><th>Phone</th><th>Segment</th><th>Consent</th></tr></thead><tbody>${custs.map(c=>`<tr class="click" data-c="${c.customer_id}"><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.segment||'')}</td><td>${c.consent_given?'<span class="chip">yes</span>':'<span class="chip mute">no</span>'}</td></tr>`).join('')}</tbody></table></div>`);
+  app.querySelectorAll('tr[data-c]').forEach(r=>r.onclick=()=>{S.cust=+r.dataset.c;render()});
+  $('#subs').onclick=async()=>{const n=await rpc('fn_run_subscriptions');toast(n?`${n} subscription draft(s) created`:'No subscriptions due');};
+}
+async function viewCustomer(id){
+  const [c, basket, bal] = await Promise.all([q(sb.from('customers').select('customer_id,name,phone,segment,consent_given,consent_at').eq('customer_id',id).single()),
+    q(sb.rpc('fn_repeat_basket',{p_customer:id})), q(sb.rpc('fn_loyalty_balance',{p_customer:id}))]);
+  shell(`<button class="back" id="bk">&larr; All customers</button><h2>${esc(c.name)} ${c.consent_given?'<span class="chip">consent given</span>':'<span class="chip mute">no consent</span>'}</h2>
+  <p class="note">${esc(c.phone)} · ${esc(c.segment||'')} · loyalty balance <b>${bal} points</b> (worth ${inr(bal)})</p>
+  <div class="card"><div class="row sp"><h3 style="margin:0">Usual basket</h3>${c.consent_given&&basket.length?'<button class="b" id="rep">Draft "your usual" order</button>':''}</div>
+  ${c.consent_given?`<table><thead><tr><th>Item</th><th class="num">Usual qty</th><th class="num">Times bought</th><th>Last</th></tr></thead><tbody>${basket.map(b=>`<tr><td>${esc(b.product)}</td><td class="num">${b.qty}</td><td class="num">${b.times_bought}</td><td>${esc(b.last_bought)}</td></tr>`).join('')||'<tr><td colspan="4" class="note">Not enough history yet.</td></tr>'}</tbody></table>`:'<p class="note">This customer has not agreed to personalised ordering, so purchase history is not used.</p>'}</div>
+  <div class="row"><button class="b sec" id="cs">${c.consent_given?'Record consent withdrawn':'Record consent given'}</button>${c.consent_given&&bal>0?'<button class="b sec" id="rd">Redeem points</button>':''}</div>`);
+  $('#bk').onclick=()=>{S.cust=null;render()};
+  const act=(sel,fn)=>{const b=$(sel);if(b)b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){}render()}};
+  act('#rep',async()=>{const o=await rpc('fn_create_repeat_draft',{p_customer:id});if(o==null)toast('A suggestion is already waiting for this customer');else{S.cust=null;S.tab='orders';S.order=o;toast('Draft created. Waiting for the customer.')}});
+  act('#cs',()=>rpc('fn_set_consent',{p_customer:id,p_granted:!c.consent_given,p_channel:'owner console'},'Consent updated and logged'));
+  act('#rd',async()=>{const p=parseInt(prompt?.('Points to redeem (balance '+bal+')')||'0');if(p>0){const v=await rpc('fn_redeem_points',{p_customer:id,p_points:p});toast(`Redeemed. Give a discount of ${inr(v)} on the bill.`)}});
+}
+
+/* ---------- Rules ---------- */
+async function viewSettings(){
+  const rows=await q(sb.from('app_settings').select('key,value,note').order('key'));
+  shell(`<h2>Rules the system follows</h2><p class="note">These numbers decide when the system trusts its own reading and when it asks you. Lower the match score and it automates more but makes more mistakes. Owner only.</p>
+  <div class="card"><table><thead><tr><th>Rule</th><th>Value</th><th>What it does</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.key)}</td><td><input type="number" step="any" value="${r.value}" data-k="${esc(r.key)}" style="width:90px"></td><td class="note">${esc(r.note||'')}</td></tr>`).join('')}</tbody></table>
+  <div class="row" style="margin-top:10px"><button class="b" id="sv">Save changes</button></div></div>`);
+  $('#sv').onclick=async()=>{for(const i of app.querySelectorAll('input[data-k]')){const {error}=await sb.from('app_settings').update({value:+i.value}).eq('key',i.dataset.k);if(error)return toast(error.message,true)}toast('Rules saved')};
+}
+
+/* ---------- boot ---------- */
+const views={today:viewToday,orders:viewOrders,stock:viewStock,cust:viewCust,settings:viewSettings};
+async function render(){ if(!S.user) return login(); try{ await views[S.tab]() }catch(e){ console.error(e) } }
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session) return login();
+  S.user=session.user; S.role=session.user.app_metadata?.app_role||'none';
+  if(!['owner','staff'].includes(S.role)){ await sb.auth.signOut(); S.user=null; return login('This account has no shop role yet. Ask the owner to enable it.'); }
+  render();
+}
+boot();
+</script>
+</body>
+</html>
