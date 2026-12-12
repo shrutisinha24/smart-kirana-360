@@ -29,7 +29,7 @@ svg.ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;str
 .me b{display:block;color:#fff;font-size:13px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;max-width:140px;white-space:nowrap}.me small{color:#8fb3a3;font-size:11.5px;text-transform:capitalize}
 button.ghost{background:none;border:1px solid rgba(255,255,255,.2);color:#d5e6de;border-radius:9px;padding:8px;font:inherit;cursor:pointer}
 button.ghost:hover{background:rgba(255,255,255,.08)}
-main{padding:28px 34px 60px;max-width:1180px;width:100%}
+main{padding:28px 34px 60px;max-width:1180px;width:100%;min-width:0}
 main h2{font-size:24px;margin:0 0 4px;letter-spacing:-.2px}
 .sub{color:var(--mute);margin:0 0 20px}
 h3{font-size:15px;margin:0 0 10px}
@@ -104,7 +104,7 @@ pre.reply{white-space:pre-wrap;background:#f0f7f3;border:1px solid #d6e8de;borde
 .fbox .b{width:100%;justify-content:center;margin-top:18px;padding:12px}
 .fbox .lnk{background:none;border:0;color:var(--brand-d);font:inherit;font-weight:600;cursor:pointer;padding:0;margin-top:16px}
 .fbox .secure{display:flex;gap:8px;align-items:center;margin-top:22px;color:var(--faint);font-size:12.5px}
-@media(max-width:900px){.layout{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px;gap:8px}.brand{padding:0}.brand small{display:none}.side nav{flex-direction:row;flex-wrap:wrap}.side nav button span{display:none}.side nav button{padding:10px}.sidefoot{margin:0 0 0 auto;flex-direction:row;align-items:center}.me,.demo{display:none}main{padding:18px 14px 70px}.two{grid-template-columns:1fr}.auth{grid-template-columns:1fr}.hero{display:none}.formside{min-height:100vh}th:nth-child(n+6),td:nth-child(n+6){display:none}}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}main{padding:20px 14px 48px}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px;gap:8px}.brand{padding:0}.brand small{display:none}.side nav{flex-direction:row;flex-wrap:wrap}.side nav button span{display:none}.side nav button{padding:10px}.sidefoot{margin:0 0 0 auto;flex-direction:row;align-items:center}.me,.demo{display:none}main{padding:18px 14px 70px}.two{grid-template-columns:1fr}.auth{grid-template-columns:1fr}.hero{display:none}.formside{min-height:100vh}th:nth-child(n+6),td:nth-child(n+6){display:none}}
 
 .hb{display:grid;gap:9px}.hr{display:grid;grid-template-columns:minmax(120px,1.6fr) 2fr 72px;gap:10px;align-items:center;font-size:13.5px}.hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ht{background:#eef2f0;border-radius:4px;height:10px;overflow:hidden}.ht i{display:block;height:100%;border-radius:4px}.hv{text-align:right;font-variant-numeric:tabular-nums}
 .two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}.two .card{margin:0 0 14px}details.card summary{cursor:pointer}
@@ -118,6 +118,27 @@ pre.reply{white-space:pre-wrap;background:#f0f7f3;border:1px solid #d6e8de;borde
 .ch:hover b{color:var(--brand-d)}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;background:#c5cdc9;box-shadow:0 0 0 4px #eef1ef}.dot.ok{background:#19a37a;box-shadow:0 0 0 4px #dff3ea}.dot.warn{background:var(--accent);box-shadow:0 0 0 4px var(--warn-l)}.dot.bad{background:var(--bad);box-shadow:0 0 0 4px var(--bad-l)}
 .via{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:#edf0ee;color:#56635c;text-transform:capitalize}.via.wa{background:#dcf8e6;color:#0b6b36}
+
+/* enterprise polish */
+.skip{position:absolute;left:-999px;top:8px;background:#fff;color:var(--brand-d);padding:8px 14px;border-radius:8px;z-index:50;font-weight:600}.skip:focus{left:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.chips button{border:1px solid var(--line);background:#fff;color:var(--mute);border-radius:99px;padding:6px 13px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.chips button b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.chips button:hover{border-color:#9ccbb8;color:var(--brand-d)}
+.chips button.on{background:var(--brand);border-color:var(--brand);color:#fff}.chips button.on b{color:#fff}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.tools input[type=search]{flex:1;min-width:200px}
+.more{display:flex;justify-content:center;align-items:center;gap:12px;padding:14px 0 2px;color:var(--mute);font-size:13px}
+details.card>summary{cursor:pointer;font-weight:650;list-style:none;display:flex;gap:8px;align-items:center}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::before{content:"+";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--brand-l);color:var(--brand-d);font-weight:700}
+details.card[open]>summary::before{content:"\2212"}
+details.card[open]>summary{margin-bottom:10px}
+.nw{white-space:nowrap}
+.kpi b{white-space:nowrap}
+#offline{display:none;position:fixed;top:0;left:0;right:0;background:#3a1512;color:#fff;text-align:center;padding:8px;z-index:60;font-size:13.5px}
+.errcard{max-width:560px}
+tr.click:focus-visible td{background:#eef7f2;outline:none}
+@media(max-width:900px){.tools input[type=search]{min-width:100%}}
 /* admin + order scenario */
 .seg2{display:inline-flex;background:#e9eeeb;border-radius:12px;padding:4px;gap:2px;margin-bottom:18px;flex-wrap:wrap}
 .seg2 button{border:0;background:none;padding:8px 16px;border-radius:9px;font:inherit;font-weight:600;color:var(--mute);cursor:pointer}
@@ -152,7 +173,7 @@ pre.reply{white-space:pre-wrap;background:#f0f7f3;border:1px solid #d6e8de;borde
 </style>
 </head>
 <body>
-<div id="app"></div><div id="toast" role="status"></div>
+<div id="offline" role="alert">You are offline. Changes will not save until the connection is back.</div><div id="app"></div><div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const AUTH_HASH = location.hash;   // an invite / password-reset link arrives with the session in the URL hash
@@ -183,8 +204,9 @@ const inr = n => 'Rs ' + Number(n || 0).toLocaleString('en-IN', {maximumFraction
 const when = t => t ? new Date(t).toLocaleString('en-IN', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
 let S = {user:null, tab:'today', order:null, cust:null, po:null, adm:'rules', of:'all'};
 function toast(m, bad){const t=$('#toast');t.textContent=m;t.className=bad?'bad':'';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',bad?6000:3200)}
-async function rpc(fn, args, okMsg){ const {data, error} = await sb.rpc(fn, args||{}); if(error){toast(error.message,true);throw error} if(okMsg) toast(okMsg); return data }
-async function q(p){ const {data, error} = await p; if(error){toast(error.message,true);throw error} return data }
+function fail(error){ if(/jwt|expired|not authenticated/i.test(error.message||'')&&S.user){ S.user=null; sb.auth.signOut(); login('Your session ended. Please sign in again.'); throw error } toast(error.message,true); throw error }
+async function rpc(fn, args, okMsg){ const {data, error} = await sb.rpc(fn, args||{}); if(error) fail(error); if(okMsg) toast(okMsg); return data }
+async function q(p){ const {data, error} = await p; if(error) fail(error); return data }
 const stChip = s => `<span class="chip ${/CANCEL|FAILED|ERROR/.test(s)?'bad':/NEEDS|PENDING|DRAFT|SENDING|WARN/.test(s)?'warn':/COMPLETED|RECEIVED|SENT|^OK|INFO/.test(s)?'':'mute'}">${esc(String(s).replace('_',' ').toLowerCase())}</span>`;
 
 /* ---------- shell ---------- */
@@ -192,10 +214,11 @@ const TITLES={today:'Today',orders:'Orders',stock:'Stock & purchasing',cust:'Cus
 function shell(inner){
   const tabs=[['today','Today','home'],['orders','Orders','orders'],['stock','Stock & purchasing','stock'],['cust','Customers','cust'],['insights','Insights','chart'],['auto','Automation','bolt'],['settings','Admin','rules']];
   const nm=(S.user.email||'').split('@')[0].replace(/[._0-9]+/g,' ').trim()||'Owner', ini=nm.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()||'O';
-  app.innerHTML=`<div class="layout"><aside class="side"><div class="brand"><span class="logo">${ic('logo')}</span><div><b>Smart Kirana 360</b><small>Owner console</small></div></div>
-  <nav>${tabs.map(([k,l,i])=>`<button data-t="${k}" class="${S.tab===k?'on':''}" title="${l}">${ic(i)}<span>${l}</span></button>`).join('')}</nav>
-  <div class="sidefoot"><div class="demo">Demo build &middot; simulated data</div><div class="me"><span class="av">${esc(ini)}</span><div><b>${esc(nm)}</b><small>${esc(S.role)}</small></div></div><button class="ghost" id="out">Sign out</button></div></aside>
-  <main>${inner}</main></div>`;
+  document.title=(TITLES[S.tab]||({insights:'Insights',auto:'Automation'}[S.tab])||'Console')+' · Smart Kirana 360';
+  app.innerHTML=`<a class="skip" href="#main">Skip to content</a><div class="layout"><aside class="side"><div class="brand"><span class="logo">${ic('logo')}</span><div><b>Smart Kirana 360</b><small>Owner console</small></div></div>
+  <nav>${tabs.map(([k,l,i])=>`<button data-t="${k}" class="${S.tab===k?'on':''}" title="${l}" ${S.tab===k?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('')}</nav>
+  <div class="sidefoot"><div class="demo">Demo shop &middot; sample catalogue</div><div class="me"><span class="av">${esc(ini)}</span><div><b>${esc(nm)}</b><small>${esc(S.role)}</small></div></div><button class="ghost" id="out">Sign out</button></div></aside>
+  <main id="main" tabindex="-1">${inner}</main></div>`;
   app.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.order=null;S.cust=null;S.po=null;render()});
   $('#out').onclick=async()=>{await sb.auth.signOut();S.user=null;render()};
 }
@@ -278,16 +301,31 @@ async function viewToday(){
 async function viewOrders(){
   if(S.order) return viewOrder(S.order);
   const [orders, custs] = await Promise.all([
-    q(sb.from('orders').select('order_id,status,channel,created_at,total_inr,customers(name)').order('created_at',{ascending:false}).limit(60)),
+    q(sb.from('orders').select('order_id,status,channel,created_at,total_inr,customers(name,phone)').order('created_at',{ascending:false}).limit(300)),
     q(sb.from('customers').select('customer_id,name,phone').order('name'))]);
-  shell(`<h2>Orders</h2>
-  <div class="card"><h3 style="margin-top:0">Paste a customer's WhatsApp message</h3><p class="note">Simulates a message arriving (Stage A). The system reads the list and prepares a draft; nothing is final until you approve.</p>
-  <div class="row"><select id="cu">${custs.map(c=>`<option value="${esc(c.phone)}">${esc(c.name)} · ${esc(c.phone)}</option>`).join('')}</select></div>
-  <textarea id="msg" placeholder="e.g.&#10;2 kg atta&#10;1l amul taaza milk&#10;parle g 100g&#10;aadha kilo cheeni"></textarea>
-  <div class="row"><button class="b" id="send">Read message &amp; draft order</button></div></div>
-  <div class="card"><table><thead><tr><th>#</th><th>Customer</th><th>Status</th><th>Via</th><th class="num">Total</th><th>Received</th></tr></thead><tbody>
-  ${orders.map(o=>`<tr class="click" data-o="${o.order_id}"><td>${o.order_id}</td><td>${esc(o.customers?.name)}</td><td>${stChip(o.status)}</td><td>${esc(o.channel.toLowerCase())}</td><td class="num">${o.total_inr?inr(o.total_inr):''}</td><td>${when(o.created_at)}</td></tr>`).join('')}</tbody></table></div>`);
-  app.querySelectorAll('tr[data-o]').forEach(r=>r.onclick=()=>{S.order=+r.dataset.o;render()});
+  const FL=[['all','All',()=>true],['attn','Needs attention',o=>['EXTRACTED','NEEDS_REVIEW'].includes(o.status)],['pend','Awaiting customer',o=>o.status==='PENDING_CUSTOMER'],['conf','Approved',o=>o.status==='CONFIRMED'],['done','Completed',o=>o.status==='COMPLETED'],['canx','Cancelled',o=>o.status==='CANCELLED']];
+  S.ofl=S.ofl||'all'; S.oq=S.oq||''; S.opg=S.opg||25;
+  const via=c=>/WHATSAPP/i.test(c||'')?'<span class="via wa">WhatsApp</span>':`<span class="via">${esc(String(c||'app').toLowerCase())}</span>`;
+  shell(`<h2>Orders</h2><p class="sub">Every order is a draft until you approve it. Nothing reaches a customer before that.</p>
+  <details class="card" id="sim" ${S.sim?'open':''}><summary>Simulate a customer message (demo)</summary><p class="note">Pretends a WhatsApp message just arrived. The system reads the list and prepares a draft; nothing is final until you approve.</p>
+  <div class="row"><select id="cu" aria-label="Customer">${custs.map(c=>`<option value="${esc(c.phone)}">${esc(c.name)} · ${esc(c.phone)}</option>`).join('')}</select></div>
+  <textarea id="msg" aria-label="Customer message" placeholder="e.g.&#10;2 kg atta&#10;1l amul taaza milk&#10;parle g 100g&#10;aadha kilo cheeni"></textarea>
+  <div class="row"><button class="b" id="send">Read message &amp; draft order</button></div></details>
+  <div class="chips" role="group" aria-label="Filter orders">${FL.map(([k,l,f])=>`<button data-f="${k}" class="${S.ofl===k?'on':''}">${l} <b>${orders.filter(f).length}</b></button>`).join('')}</div>
+  <div class="tools"><input type="search" id="oq" placeholder="Search by customer, phone or order number" aria-label="Search orders" value="${esc(S.oq)}"></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>#</th><th>Customer</th><th>Status</th><th>Via</th><th class="num">Total</th><th>Received</th></tr></thead><tbody id="ol"></tbody></table></div><div class="more" id="om"></div></div>`);
+  const draw=()=>{
+    const f=FL.find(x=>x[0]===S.ofl)[2], t=S.oq.trim().toLowerCase();
+    const rows=orders.filter(f).filter(o=>!t||String(o.order_id)===t.replace('#','')||(o.customers?.name||'').toLowerCase().includes(t)||(o.customers?.phone||'').includes(t));
+    $('#ol').innerHTML=rows.slice(0,S.opg).map(o=>`<tr class="click" tabindex="0" data-o="${o.order_id}"><td>${o.order_id}</td><td>${esc(o.customers?.name)}</td><td>${stChip(o.status)}</td><td>${via(o.channel)}</td><td class="num">${o.total_inr?inr(o.total_inr):'<span class="note">to price</span>'}</td><td class="note nw">${when(o.created_at)}</td></tr>`).join('')||'<tr><td colspan="6"><div class="empty">No orders match this view.</div></td></tr>';
+    $('#om').innerHTML=rows.length>S.opg?`<span>Showing ${S.opg} of ${rows.length}</span><button class="b sec" id="mo">Show more</button>`:`<span>${rows.length} order${rows.length===1?'':'s'}</span>`;
+    if($('#mo'))$('#mo').onclick=()=>{S.opg+=25;draw()};
+    app.querySelectorAll('tr[data-o]').forEach(r=>{const go=()=>{S.order=+r.dataset.o;render()};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter')go()}});
+  };
+  draw();
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.ofl=b.dataset.f;S.opg=25;app.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));draw()});
+  $('#oq').oninput=e=>{S.oq=e.target.value;S.opg=25;draw()};
+  $('#sim').ontoggle=e=>{S.sim=e.target.open};
   $('#send').onclick=async()=>{const t=$('#msg').value.trim();if(!t)return toast('Type or paste a message first',true);
     const id=await rpc('fn_process_message',{p_wa_id:'APP-'+crypto.randomUUID(),p_phone:$('#cu').value,p_text:t});
     if(id==null) return toast('No order lines found in that message');S.order=id;render()};
@@ -361,17 +399,27 @@ function fixPanel(itemId, skuId, qty){
 /* ---------- Stock & purchasing ---------- */
 async function viewStock(){
   if(S.po) return viewPO(S.po);
-  const [plan, pos, stock] = await Promise.all([q(sb.rpc('fn_reorder_plan')), q(sb.from('purchase_orders').select('po_id,status,po_date,expected_on,total_inr,suppliers(name)').order('po_id',{ascending:false}).limit(25)),
+  const [plan, pos, stock] = await Promise.all([q(sb.rpc('fn_reorder_plan')), q(sb.from('purchase_orders').select('po_id,status,po_date,expected_on,total_inr,suppliers(name)').order('po_id',{ascending:false}).limit(150)),
     q(sb.from('v_stock_position').select('sku_id,brand,product_name,pack_value,unit,available_qty,reorder_point').order('available_qty').limit(15))]);
-  const names=Object.fromEntries(stock.map(s=>[s.sku_id,s]));
   const need=plan.length?await q(sb.from('skus').select('sku_id,brand,product_name,pack_value,unit').in('sku_id',plan.map(p=>p.sku_id))):[];
   const nm=Object.fromEntries(need.map(s=>[s.sku_id,s]));
-  shell(`<h2>Stock &amp; purchasing</h2>
+  const PF=[['all','All',()=>true],['DRAFT','Draft',p=>p.status==='DRAFT'],['SENT','Sent',p=>p.status==='SENT'],['RECEIVED','Received',p=>p.status==='RECEIVED'],['CANCELLED','Cancelled',p=>p.status==='CANCELLED']];
+  S.pfl=S.pfl||'all'; S.ppg=S.ppg||20;
+  shell(`<h2>Stock &amp; purchasing</h2><p class="sub">What is running low, what is on order, and what has arrived.</p>
   <div class="card"><div class="row sp"><h3 style="margin:0">Running low (${plan.length})</h3><button class="b" id="mk" ${plan.length?'':'disabled'}>Draft purchase orders</button></div>
   <p class="note">Worked out from sales speed, supplier lead time and safety stock. Items already on an open order are netted off. Drafting never spends money.</p>
-  <table><thead><tr><th>Item</th><th class="num">In stock</th><th class="num">On order</th><th class="num">Suggested qty</th></tr></thead><tbody>${plan.map(p=>{const s=nm[p.sku_id]||{};return `<tr><td>${esc(s.brand)} ${esc(s.product_name)} ${+s.pack_value} ${esc(s.unit)}</td><td class="num">${p.available}</td><td class="num">${p.on_order}</td><td class="num"><b>${p.qty}</b></td></tr>`}).join('')||'<tr><td colspan="4" class="note">Nothing needs reordering.</td></tr>'}</tbody></table></div>
-  <div class="card"><h3 style="margin-top:0">Purchase orders</h3><table><thead><tr><th>#</th><th>Supplier</th><th>Status</th><th class="num">Value</th><th>Expected</th></tr></thead><tbody>${pos.map(p=>`<tr class="click" data-p="${p.po_id}"><td>${p.po_id}</td><td>${esc(p.suppliers?.name)}</td><td>${stChip(p.status)}</td><td class="num">${inr(p.total_inr)}</td><td>${esc(p.expected_on||'')}</td></tr>`).join('')}</tbody></table></div>`);
-  app.querySelectorAll('tr[data-p]').forEach(r=>r.onclick=()=>{S.po=+r.dataset.p;render()});
+  <div class="tw"><table><thead><tr><th>Item</th><th class="num">In stock</th><th class="num">On order</th><th class="num">Suggested qty</th></tr></thead><tbody>${plan.map(p=>{const s=nm[p.sku_id]||{};return `<tr><td>${esc(s.brand)} ${esc(s.product_name)} ${+s.pack_value} ${esc(s.unit)}</td><td class="num">${p.available}</td><td class="num">${p.on_order}</td><td class="num"><b>${p.qty}</b></td></tr>`}).join('')||'<tr><td colspan="4"><div class="empty">Nothing needs reordering.</div></td></tr>'}</tbody></table></div></div>
+  <div class="card"><h3 style="margin-top:0">Lowest stock levels</h3><p class="note">The 15 products with the least stock, against the level at which each should be reordered.</p>
+  <div class="tw"><table><thead><tr><th>Product</th><th class="num">Available</th><th class="num">Reorder at</th><th>Level</th></tr></thead><tbody>${stock.map(s=>{const low=Number(s.available_qty)<=Number(s.reorder_point);return `<tr><td>${esc(s.brand)} ${esc(s.product_name)} ${+s.pack_value} ${esc(s.unit)}</td><td class="num">${s.available_qty}</td><td class="num">${s.reorder_point??''}</td><td>${low?'<span class="chip warn">at or below reorder level</span>':'<span class="chip">ok</span>'}</td></tr>`}).join('')||'<tr><td colspan="4"><div class="empty">No stock data yet.</div></td></tr>'}</tbody></table></div></div>
+  <div class="card"><h3 style="margin-top:0">Purchase orders</h3><div class="chips" role="group" aria-label="Filter purchase orders">${PF.map(([k,l,f])=>`<button data-pf="${k}" class="${S.pfl===k?'on':''}">${l} <b>${pos.filter(f).length}</b></button>`).join('')}</div>
+  <div class="tw"><table><thead><tr><th>#</th><th>Supplier</th><th>Status</th><th class="num">Value</th><th>Expected</th></tr></thead><tbody id="pl"></tbody></table></div><div class="more" id="pm"></div></div>`);
+  const draw=()=>{const f=PF.find(x=>x[0]===S.pfl)[2], rows=pos.filter(f);
+    $('#pl').innerHTML=rows.slice(0,S.ppg).map(p=>`<tr class="click" tabindex="0" data-p="${p.po_id}"><td>${p.po_id}</td><td>${esc(p.suppliers?.name)}</td><td>${stChip(p.status)}</td><td class="num">${inr(p.total_inr)}</td><td class="nw">${esc(p.expected_on||'')}</td></tr>`).join('')||'<tr><td colspan="5"><div class="empty">No purchase orders in this view.</div></td></tr>';
+    $('#pm').innerHTML=rows.length>S.ppg?`<span>Showing ${S.ppg} of ${rows.length}</span><button class="b sec" id="pmo">Show more</button>`:`<span>${rows.length} purchase order${rows.length===1?'':'s'}</span>`;
+    if($('#pmo'))$('#pmo').onclick=()=>{S.ppg+=20;draw()};
+    app.querySelectorAll('tr[data-p]').forEach(r=>{const go=()=>{S.po=+r.dataset.p;render()};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter')go()}})};
+  draw();
+  app.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{S.pfl=b.dataset.pf;S.ppg=20;app.querySelectorAll('[data-pf]').forEach(x=>x.classList.toggle('on',x===b));draw()});
   $('#mk').onclick=async()=>{const n=await rpc('fn_create_po_drafts');toast(n?`${n} draft purchase order(s) created`:'No new drafts needed');render()};
 }
 async function viewPO(id){
@@ -401,10 +449,26 @@ async function viewPO(id){
 async function viewCust(){
   if(S.cust) return viewCustomer(S.cust);
   const [custs, lapsed] = await Promise.all([q(sb.from('customers').select('customer_id,name,phone,segment,consent_given').order('name')), q(sb.from('v_lapsed_customers').select('*').order('days_since',{ascending:false}).limit(10))]);
-  shell(`<h2>Customers</h2><div class="card"><div class="row sp"><h3 style="margin:0">Subscriptions</h3><button class="b" id="subs">Create today's subscription drafts</button></div><p class="note">Turns each due subscription into a draft that waits for the customer's yes. Only for customers who gave consent.</p></div>
-  <div class="card"><h3 style="margin-top:0">Gone quiet (consented customers)</h3><table><thead><tr><th>Customer</th><th class="num">Days since last</th><th class="num">Usual gap</th></tr></thead><tbody>${lapsed.map(l=>`<tr class="click" data-c="${l.customer_id}"><td>${esc(l.name)}</td><td class="num">${l.days_since}</td><td class="num">${l.usual_gap_days}</td></tr>`).join('')||'<tr><td colspan="3" class="note">Nobody lapsed.</td></tr>'}</tbody></table></div>
-  <div class="card"><h3 style="margin-top:0">All customers (${custs.length})</h3><table><thead><tr><th>Name</th><th>Phone</th><th>Segment</th><th>Consent</th></tr></thead><tbody>${custs.map(c=>`<tr class="click" data-c="${c.customer_id}"><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.segment||'')}</td><td>${c.consent_given?'<span class="chip">yes</span>':'<span class="chip mute">no</span>'}</td></tr>`).join('')}</tbody></table></div>`);
-  app.querySelectorAll('tr[data-c]').forEach(r=>r.onclick=()=>{S.cust=+r.dataset.c;render()});
+  const phone=Object.fromEntries(custs.map(c=>[c.customer_id,c.phone]));
+  const segs=[...new Set(custs.map(c=>c.segment).filter(Boolean))].sort();
+  S.cq=S.cq||''; S.cs=S.cs||'all'; S.cc=S.cc||'all'; S.cpg=S.cpg||25;
+  shell(`<h2>Customers</h2><p class="sub">Personal offers go only to customers who agreed. Consent is recorded and can be withdrawn at any time.</p>
+  <div class="card"><div class="row sp"><h3 style="margin:0">Subscriptions</h3><button class="b" id="subs">Create today's subscription drafts</button></div><p class="note">Turns each due subscription into a draft that waits for the customer's yes. Only for customers who gave consent.</p></div>
+  <div class="card"><h3 style="margin-top:0">Gone quiet (consented customers)</h3><div class="tw"><table><thead><tr><th>Customer</th><th>Phone</th><th class="num">Days since last</th><th class="num">Usual gap</th></tr></thead><tbody>${lapsed.map(l=>`<tr class="click" tabindex="0" data-c="${l.customer_id}"><td>${esc(l.name)}</td><td class="note">${esc(phone[l.customer_id]||'')}</td><td class="num">${l.days_since}</td><td class="num">${l.usual_gap_days}</td></tr>`).join('')||'<tr><td colspan="4"><div class="empty">Nobody has gone quiet.</div></td></tr>'}</tbody></table></div></div>
+  <div class="card"><h3 style="margin-top:0">All customers <span class="note" id="cn"></span></h3>
+  <div class="tools"><input type="search" id="cq" placeholder="Search by name or phone" aria-label="Search customers" value="${esc(S.cq)}">
+   <select id="cs" aria-label="Segment"><option value="all">All segments</option>${segs.map(x=>`<option ${S.cs===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
+   <select id="cc" aria-label="Consent"><option value="all">Any consent</option><option value="yes" ${S.cc==='yes'?'selected':''}>Consent given</option><option value="no" ${S.cc==='no'?'selected':''}>No consent</option></select></div>
+  <div class="tw"><table><thead><tr><th>Name</th><th>Phone</th><th>Segment</th><th>Consent</th></tr></thead><tbody id="cl"></tbody></table></div><div class="more" id="cm"></div></div>`);
+  const draw=()=>{const t=S.cq.trim().toLowerCase();
+    const rows=custs.filter(c=>(!t||c.name.toLowerCase().includes(t)||c.phone.replace(/\D/g,'').includes(t.replace(/\D/g,'')||'#'))&&(S.cs==='all'||c.segment===S.cs)&&(S.cc==='all'||(S.cc==='yes')===!!c.consent_given));
+    $('#cn').textContent='('+rows.length+' of '+custs.length+')';
+    $('#cl').innerHTML=rows.slice(0,S.cpg).map(c=>`<tr class="click" tabindex="0" data-c="${c.customer_id}"><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.segment||'')}</td><td>${c.consent_given?'<span class="chip">yes</span>':'<span class="chip mute">no</span>'}</td></tr>`).join('')||'<tr><td colspan="4"><div class="empty">No customers match.</div></td></tr>';
+    $('#cm').innerHTML=rows.length>S.cpg?`<span>Showing ${S.cpg} of ${rows.length}</span><button class="b sec" id="cmo">Show more</button>`:'';
+    if($('#cmo'))$('#cmo').onclick=()=>{S.cpg+=25;draw()};
+    app.querySelectorAll('tr[data-c]').forEach(r=>{const go=()=>{S.cust=+r.dataset.c;render()};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter')go()}})};
+  draw();
+  $('#cq').oninput=e=>{S.cq=e.target.value;S.cpg=25;draw()};$('#cs').onchange=e=>{S.cs=e.target.value;S.cpg=25;draw()};$('#cc').onchange=e=>{S.cc=e.target.value;S.cpg=25;draw()};
   $('#subs').onclick=async()=>{const n=await rpc('fn_run_subscriptions');toast(n?`${n} subscription draft(s) created`:'No subscriptions due');};
 }
 async function viewCustomer(id){
@@ -440,12 +504,14 @@ async function viewAuto(){
    <div class="card kpi"><span class="ico bad">${ic('alert')}</span><div><b>${failed}</b><span>failed after retries</span></div></div>
    <div class="card kpi"><span class="ico ${errs?'bad':''}">${ic('shield')}</span><div><b>${errs}</b><span>workflow errors, last 24 hours</span></div></div></div>
   <div class="card"><div class="row sp"><h3>Run a job now</h3><span class="row"><button class="b sec" id="nn">Reorder and subscription drafts</button><button class="b sec" id="dg">Queue today's summary</button></span></div>
-   <p class="note" style="margin:8px 0 0">The reorder and subscription job runs by itself every morning at about 07:05; the evening summary is sent once automation is connected. Running a job twice is safe: nothing is duplicated, and nothing is approved without you.</p></div>
+   <p class="note" style="margin:8px 0 0">The reorder and subscription job runs by itself every morning at about 07:05; the evening summary goes to Telegram each evening. Running a job twice is safe: nothing is duplicated, and nothing is approved without you.</p></div>
   <div class="card"><h3>Message queue</h3><div class="tw"><table><thead><tr><th>#</th><th>Message</th><th>To</th><th>Status</th><th class="num">Tries</th><th>Queued</th><th></th></tr></thead><tbody>
   ${box.map(m=>`<tr><td>${m.outbox_id}</td><td>${esc(nice(m.kind))}${m.order_id?` <span class="note">#${m.order_id}</span>`:''}</td><td>${m.audience==='OWNER'?'owner (Telegram)':'customer (WhatsApp)'}</td><td>${stChip(m.status)}${m.last_error?`<div class="note" title="${esc(m.last_error)}">${esc(m.last_error.slice(0,60))}</div>`:''}</td><td class="num">${m.attempts}</td><td>${when(m.created_at)}</td><td>${m.status==='FAILED'?`<button class="b sec" data-rt="${m.outbox_id}">Retry</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7"><div class="empty">No messages yet.</div></td></tr>'}</tbody></table></div></div>
-  <div class="two"><div class="card"><h3>Audit log</h3><div class="tw"><table><thead><tr><th>When</th><th>Workflow</th><th>Status</th><th>What happened</th></tr></thead><tbody>
-  ${log.map(l=>`<tr><td>${when(l.logged_at)}</td><td>${esc(l.workflow)}</td><td>${stChip(l.status)}</td><td class="note">${esc(l.detail||'')}</td></tr>`).join('')}</tbody></table></div></div>
-  <div class="card"><h3>Workflow health</h3>${health.map(h=>`<div class="todo"><div style="flex:1"><b>${esc(h.workflow)}</b><span class="note">last event ${when(h.last_event)}</span></div><span class="chip ${Number(h.errors_24h)?'bad':''}">${h.events_24h} events / ${h.errors_24h} errors</span></div>`).join('')||'<div class="empty">No activity yet.</div>'}</div></div>`);
+  <div class="card"><h3>Workflow health</h3><div class="grid" style="margin:0">${health.map(h=>`<div class="todo" style="border:1px solid var(--line);border-radius:12px;padding:12px"><div style="flex:1"><b>${esc(h.workflow)}</b><span class="note">last event ${when(h.last_event)}</span></div><span class="chip ${Number(h.errors_24h)?'bad':''}">${h.events_24h} events / ${h.errors_24h} errors</span></div>`).join('')||'<div class="empty">No activity yet.</div>'}</div></div>
+  <div class="card"><div class="row sp"><h3 style="margin:0">Audit log</h3><div class="chips" style="margin:0" role="group" aria-label="Filter audit log"><button data-lf="all" class="on">All</button><button data-lf="bad">Warnings and errors</button></div></div>
+  <div class="tw"><table><thead><tr><th>When</th><th>Workflow</th><th>Status</th><th>What happened</th></tr></thead><tbody id="al">
+  ${log.map(l=>`<tr data-s="${/WARN|ERROR|FAIL/.test(l.status)?'bad':'ok'}"><td class="nw">${when(l.logged_at)}</td><td class="nw">${esc(l.workflow)}</td><td>${stChip(l.status)}</td><td class="note">${esc(l.detail||'')}</td></tr>`).join('')}</tbody></table></div></div>`);
+  app.querySelectorAll('[data-lf]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-lf]').forEach(x=>x.classList.toggle('on',x===b));app.querySelectorAll('#al tr').forEach(r=>r.style.display=b.dataset.lf==='bad'&&r.dataset.s!=='bad'?'none':'')});
   app.querySelectorAll('[data-rt]').forEach(b=>b.onclick=async()=>{try{await rpc('fn_outbox_retry',{p_id:+b.dataset.rt},'Message re-queued')}catch(e){}render()});
   $('#nn').onclick=async()=>{const r=await rpc('fn_nightly_ops');toast(r.skipped?'Already running':`${r.po_drafts} purchase order draft(s), ${r.subscription_drafts} subscription draft(s)`);render()};
   $('#dg').onclick=async()=>{await rpc('fn_queue_digest');toast('Summary queued. It will arrive on Telegram within a minute.');render()};
@@ -597,7 +663,8 @@ function setPassword(){
 
 /* ---------- boot ---------- */
 const views={today:viewToday,orders:viewOrders,stock:viewStock,cust:viewCust,auto:viewAuto,settings:viewSettings,insights:viewInsights};
-async function render(){ if(!S.user) return login(); try{ await views[S.tab]() }catch(e){ console.error(e) } }
+async function render(){ if(!S.user) return login(); try{ await views[S.tab]() }catch(e){ console.error(e); if(!S.user) return; try{ shell(`<div class="card errcard"><h2 style="margin-top:0">This page could not load</h2><p class="note">${esc(e.message||'Something went wrong while loading.')} Your data is safe. Check the connection and try again.</p><button class="b" id="rt">Try again</button></div>`); $('#rt').onclick=()=>render() }catch(_){} } }
+addEventListener('online',()=>{$('#offline').style.display='none';if(S.user)render()});addEventListener('offline',()=>{$('#offline').style.display='block'});
 async function boot(passwordDone){
   const {data:{session}}=await sb.auth.getSession();
   if(!session) return login();
