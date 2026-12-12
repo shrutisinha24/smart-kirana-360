@@ -108,6 +108,16 @@ pre.reply{white-space:pre-wrap;background:#f0f7f3;border:1px solid #d6e8de;borde
 
 .hb{display:grid;gap:9px}.hr{display:grid;grid-template-columns:minmax(120px,1.6fr) 2fr 72px;gap:10px;align-items:center;font-size:13.5px}.hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ht{background:#eef2f0;border-radius:4px;height:10px;overflow:hidden}.ht i{display:block;height:100%;border-radius:4px}.hv{text-align:right;font-variant-numeric:tabular-nums}
 .two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}.two .card{margin:0 0 14px}details.card summary{cursor:pointer}
+
+/* today polish */
+.plot{display:flex;gap:6px}.yax{display:flex;flex-direction:column;justify-content:space-between;height:190px;padding:0 0 1px;font-size:11px;color:var(--faint);text-align:right;min-width:48px}
+.plot .bars{flex:1}
+.xl{padding-left:54px}
+.dl{display:block;font-style:normal;font-size:12px;font-weight:600;margin-top:3px}.dl.up{color:var(--ok)}.dl.dn{color:var(--bad)}
+.ch{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #eef1ef;cursor:pointer}.ch:last-child{border:0}.ch b{display:block}
+.ch:hover b{color:var(--brand-d)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:#c5cdc9;box-shadow:0 0 0 4px #eef1ef}.dot.ok{background:#19a37a;box-shadow:0 0 0 4px #dff3ea}.dot.warn{background:var(--accent);box-shadow:0 0 0 4px var(--warn-l)}.dot.bad{background:var(--bad);box-shadow:0 0 0 4px var(--bad-l)}
+.via{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:#edf0ee;color:#56635c;text-transform:capitalize}.via.wa{background:#dcf8e6;color:#0b6b36}
 /* admin + order scenario */
 .seg2{display:inline-flex;background:#e9eeeb;border-radius:12px;padding:4px;gap:2px;margin-bottom:18px;flex-wrap:wrap}
 .seg2 button{border:0;background:none;padding:8px 16px;border-radius:9px;font:inherit;font-weight:600;color:var(--mute);cursor:pointer}
@@ -211,32 +221,57 @@ function login(msg){
 /* ---------- Today ---------- */
 async function viewToday(){
   shell(`<h2>Today</h2><p class="sub">Loading your shop...</p><div class="sk"></div><div class="sk"></div>`);
-  const [orders, sales, plan, pos] = await Promise.all([
-    q(sb.from('orders').select('order_id,status,total_inr,created_at').order('created_at',{ascending:false}).limit(500)),
+  const [orders, sales, plan, pos, box, health, flag] = await Promise.all([
+    q(sb.from('orders').select('order_id,status,total_inr,created_at,channel,customers(name)').order('created_at',{ascending:false}).limit(500)),
     q(sb.from('v_daily_sales').select('day,bills,revenue').order('day',{ascending:false}).limit(14)),
-    q(sb.rpc('fn_reorder_plan')), q(sb.from('purchase_orders').select('po_id,status'))]);
+    q(sb.rpc('fn_reorder_plan')), q(sb.from('purchase_orders').select('po_id,status')),
+    q(sb.from('message_outbox').select('outbox_id,audience,status,sent_at,created_at').order('outbox_id',{ascending:false}).limit(60)).catch(()=>[]),
+    q(sb.from('v_automation_health').select('*')).catch(()=>[]),
+    sb.from('app_settings').select('value').eq('key','customer_messaging_live').maybeSingle().then(r=>r.data)]);
   const cnt = st => orders.filter(o=>o.status===st).length;
   const open = orders.filter(o=>['EXTRACTED','NEEDS_REVIEW','PENDING_CUSTOMER'].includes(o.status)).length;
   const draftPO = pos.filter(p=>p.status==='DRAFT').length;
-  const last7 = sales.slice(0,7), rev7 = last7.reduce((a,r)=>a+Number(r.revenue),0), bills7 = last7.reduce((a,r)=>a+Number(r.bills),0);
-  const max = Math.max(1,...sales.map(r=>Number(r.revenue)));
+  const sum=a=>a.reduce((x,r)=>x+Number(r.revenue),0);
+  const last7=sales.slice(0,7), rev7=sum(last7), bills7=last7.reduce((a,r)=>a+Number(r.bills),0);
+  const max=Math.max(1,...sales.map(r=>Number(r.revenue))), peak=sales.reduce((m,r)=>Number(r.revenue)>Number(m.revenue)?r:m,sales[0]||{revenue:0,day:''});
   const hr=new Date().getHours(), greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
-  const seg=[['EXTRACTED','Draft','#0f7a58'],['NEEDS_REVIEW','Needs review','#f2a516'],['PENDING_CUSTOMER','Awaiting customer','#7c8cf8'],['CONFIRMED','Approved','#19a37a'],['COMPLETED','Completed','#5d6b64'],['CANCELLED','Cancelled','#d9534f']];
+  const live=!!(flag&&Number(flag.value)>=1);
+  const seg=[['EXTRACTED','Draft','#0f7a58'],['NEEDS_REVIEW','Needs review','#f2a516'],['PENDING_CUSTOMER','Awaiting customer','#7c8cf8'],['CONFIRMED','Approved','#19a37a'],['COMPLETED','Completed','#5d6b64'],['CANCELLED','Cancelled','#d95350']];
   const tot=Math.max(1,orders.length);
   const todo=[[open,'orders waiting for your decision','orders','Review'],[plan.length,'items running low','stock','See list'],[draftPO,'purchase orders to approve','stock','Approve']].filter(t=>t[0]>0);
-  shell(`<h2>${greet}</h2><p class="sub">Here is what needs you today. Figures are simulated demo data.</p>
+  /* live channel status */
+  const wa=orders.find(o=>/WHATSAPP/i.test(o.channel||''));
+  const tgSent=box.find(m=>m.audience==='OWNER'&&m.status==='SENT');
+  const held=box.filter(m=>m.status==='HELD').length, failed=box.filter(m=>m.status==='FAILED').length, waiting=box.filter(m=>['PENDING','SENDING'].includes(m.status)).length;
+  const errs=health.reduce((a,h)=>a+Number(h.errors_24h||0),0), evs=health.reduce((a,h)=>a+Number(h.events_24h||0),0);
+  const ago=t=>{if(!t)return 'no activity yet';const m=Math.max(0,Math.round((Date.now()-new Date(t))/60000));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+  const row=(dot,title,detail,chip)=>`<div class="ch" data-go="auto"><i class="dot ${dot}"></i><div style="flex:1;min-width:0"><b>${title}</b><span class="note">${detail}</span></div>${chip}</div>`;
+  const chan=`<div class="card"><div class="row sp"><h3 style="margin:0">Live channels</h3><span class="chip ${live?'':'warn'}" title="${live?'Customer messages are being delivered':'Customer messages are held in the queue; nothing reaches real customers'}">${live?'customer messaging live':'demo mode'}</span></div>
+   ${row(wa?'ok':'off','WhatsApp orders',wa?`last order #${wa.order_id} from ${esc(wa.customers?.name||'customer')}, ${ago(wa.created_at)}`:'no WhatsApp order received yet',wa?'<span class="chip">receiving</span>':'<span class="chip mute">waiting</span>')}
+   ${row(tgSent?'ok':'off','Owner alerts (Telegram)',tgSent?`last alert delivered ${ago(tgSent.sent_at)}`:'no alert delivered yet',tgSent?'<span class="chip">delivering</span>':'<span class="chip mute">waiting</span>')}
+   ${row(failed?'bad':waiting?'warn':'ok','Message queue',`${waiting} waiting, ${held} held${live?'':' (demo mode)'}, ${failed} failed`,failed?'<span class="chip bad">needs attention</span>':waiting?'<span class="chip warn">sending</span>':'<span class="chip">healthy</span>')}
+   ${row(errs?'bad':'ok','Workflows (n8n)',`${evs} events and ${errs} errors in the last 24 hours`,errs?'<span class="chip bad">check log</span>':'<span class="chip">no errors</span>')}</div>`;
+  const via=c=>/WHATSAPP/i.test(c||'')?'<span class="via wa">WhatsApp</span>':`<span class="via">${esc(String(c||'app').toLowerCase())}</span>`;
+  const recent=`<div class="card"><div class="row sp"><h3 style="margin:0">Recent orders</h3><button class="b sec" data-go="orders">All orders</button></div>
+   <div class="tw"><table><thead><tr><th>#</th><th>Customer</th><th>Status</th><th>Via</th><th class="num">Total</th><th>Received</th></tr></thead><tbody>
+   ${orders.slice(0,6).map(o=>`<tr class="click" data-o="${o.order_id}"><td>${o.order_id}</td><td>${esc(o.customers?.name||'')}</td><td>${stChip(o.status)}</td><td>${via(o.channel)}</td><td class="num">${o.total_inr?inr(o.total_inr):'<span class="note">to price</span>'}</td><td class="note">${when(o.created_at)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No orders yet.</td></tr>'}</tbody></table></div></div>`;
+  shell(`<div class="row sp" style="align-items:flex-start"><div><h2>${greet}</h2><p class="sub">Here is what needs you today. Sales figures are simulated demo data; orders and alerts below are live.</p></div><button class="b sec" id="rf" title="Reload the figures">${ic('clock')}Refresh</button></div>
   <div class="grid">
    <div class="card kpi go" data-go="orders"><span class="ico warn">${ic('clock')}</span><div><b>${open}</b><span>orders waiting for you</span></div></div>
    <div class="card kpi go" data-go="stock"><span class="ico bad">${ic('alert')}</span><div><b>${plan.length}</b><span>items to reorder</span></div></div>
    <div class="card kpi go" data-go="stock"><span class="ico">${ic('cart')}</span><div><b>${draftPO}</b><span>purchase orders to approve</span></div></div>
    <div class="card kpi"><span class="ico sun">${ic('rupee')}</span><div><b>${inr(rev7)}</b><span>sales, last 7 recorded days (${bills7} bills)</span></div></div></div>
-  <div class="two"><div class="card"><div class="row sp"><h3>Sales by day</h3><span class="note">Hover a bar for the amount</span></div>
-   <div class="bars">${sales.slice().reverse().map(r=>`<div class="bar" tabindex="0"><em>${inr(r.revenue)} &middot; ${r.bills} bills</em><i style="height:${Math.max(3,Math.round(Number(r.revenue)/max*100))}%"></i></div>`).join('')}</div>
-   <div class="xl">${sales.slice().reverse().map(r=>`<span>${esc(r.day.slice(8))}/${esc(r.day.slice(5,7))}</span>`).join('')}</div></div>
-   <div class="card"><h3>Your to-do</h3>${todo.length?todo.map(t=>`<div class="todo"><div style="flex:1"><b>${t[0]}</b><span class="note">${t[1]}</span></div><button class="b sec" data-go="${t[2]}">${t[3]}</button></div>`).join(''):'<div class="empty">All clear. Nothing is waiting for you.</div>'}</div></div>
-  <div class="card" style="margin-top:16px"><h3>Order pipeline</h3><div class="seg">${seg.map(([k,l,c])=>cnt(k)?`<i title="${l}: ${cnt(k)}" style="background:${c};width:${cnt(k)/tot*100}%"></i>`:'').join('')}</div>
-   <div class="legend">${seg.map(([k,l,c])=>`<span style="--c:${c}">${l} <b>${cnt(k)}</b></span>`).join('')}</div></div>`);
-  app.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>{S.tab=e.dataset.go;render()});
+  <div class="two"><div class="card"><div class="row sp"><h3>Sales by day</h3><span class="note">Peak ${inr(peak.revenue)} on ${esc((peak.day||'').slice(8))}/${esc((peak.day||'').slice(5,7))}</span></div>
+   <div class="plot"><div class="yax"><span>${kfmt(max)}</span><span>${kfmt(max/2)}</span><span>0</span></div><div class="bars">${sales.slice().reverse().map(r=>`<div class="bar" tabindex="0"><em>${inr(r.revenue)} &middot; ${r.bills} bills</em><i style="height:${Math.max(3,Math.round(Number(r.revenue)/max*100))}%"></i></div>`).join('')}</div></div>
+   <div class="xl">${sales.slice().reverse().map((r,i,a)=>`<span>${(a.length-1-i)%2===0?esc(r.day.slice(8))+'/'+esc(r.day.slice(5,7)):''}</span>`).join('')}</div></div>
+   ${chan}</div>
+  <div class="two" style="margin-top:16px"><div class="card"><h3>Your to-do</h3>${todo.length?todo.map(t=>`<div class="todo"><div style="flex:1"><b>${t[0]}</b><span class="note">${t[1]}</span></div><button class="b sec" data-go="${t[2]}">${t[3]}</button></div>`).join(''):'<div class="empty">Nothing needs you right now.</div>'}</div>
+   <div class="card"><h3>Order pipeline</h3><div class="seg">${seg.map(([k,l,c])=>cnt(k)?`<i title="${l}: ${cnt(k)}" style="background:${c};width:${cnt(k)/tot*100}%"></i>`:'').join('')}</div>
+   <div class="legend">${seg.map(([k,l,c])=>`<span style="--c:${c}">${l} <b>${cnt(k)}</b></span>`).join('')}</div></div></div>
+  ${recent}<p class="note" style="margin-top:6px">Updated ${new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</p>`);
+  app.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>{S.tab=e.dataset.go;S.order=null;render()});
+  app.querySelectorAll('tr[data-o]').forEach(r=>r.onclick=()=>{S.tab='orders';S.order=+r.dataset.o;render()});
+  $('#rf').onclick=()=>render();
 }
 
 /* ---------- Orders ---------- */
