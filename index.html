@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Kirana 360 - Owner Console</title>
-<meta name="description" content="Owner console for a neighbourhood kirana: WhatsApp orders, approvals, stock, purchasing and repeat customers. Simulated data.">
+<meta name="description" content="Owner console for a neighbourhood kirana: WhatsApp orders, approvals, stock, purchasing and repeat customers. ">
 <style>
 :root{--bg:#f3f5f4;--card:#fff;--ink:#13201a;--mute:#5d6b64;--faint:#8a9690;--line:#e3e8e5;--brand:#0f7a58;--brand-d:#0b5f44;--brand-l:#e6f4ee;--side:#0c3a2d;--side2:#134b3a;--accent:#f2a516;--warn:#a85a00;--warn-l:#fff2dc;--bad:#b3261e;--bad-l:#fde8e6;--ok:#0f7a58;--sh:0 1px 2px rgba(16,32,26,.05),0 4px 14px rgba(16,32,26,.05)}
 *{box-sizing:border-box}
@@ -217,7 +217,7 @@ function shell(inner){
   document.title=(TITLES[S.tab]||({insights:'Insights',auto:'Automation'}[S.tab])||'Console')+' · Smart Kirana 360';
   app.innerHTML=`<a class="skip" href="#main">Skip to content</a><div class="layout"><aside class="side"><div class="brand"><span class="logo">${ic('logo')}</span><div><b>Smart Kirana 360</b><small>Owner console</small></div></div>
   <nav>${tabs.map(([k,l,i])=>`<button data-t="${k}" class="${S.tab===k?'on':''}" title="${l}" ${S.tab===k?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('')}</nav>
-  <div class="sidefoot"><div class="demo">Demo shop &middot; sample catalogue</div><div class="me"><span class="av">${esc(ini)}</span><div><b>${esc(nm)}</b><small>${esc(S.role)}</small></div></div><button class="ghost" id="out">Sign out</button></div></aside>
+  <div class="sidefoot"><div class="me"><span class="av">${esc(ini)}</span><div><b>${esc(nm)}</b><small>${esc(S.role)}</small></div></div><button class="ghost" id="out">Sign out</button></div></aside>
   <main id="main" tabindex="-1">${inner}</main></div>`;
   app.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.order=null;S.cust=null;S.po=null;render()});
   $('#out').onclick=async()=>{await sb.auth.signOut();S.user=null;render()};
@@ -269,16 +269,16 @@ async function viewToday(){
   const errs=health.reduce((a,h)=>a+Number(h.errors_24h||0),0), evs=health.reduce((a,h)=>a+Number(h.events_24h||0),0);
   const ago=t=>{if(!t)return 'no activity yet';const m=Math.max(0,Math.round((Date.now()-new Date(t))/60000));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
   const row=(dot,title,detail,chip)=>`<div class="ch" data-go="auto"><i class="dot ${dot}"></i><div style="flex:1;min-width:0"><b>${title}</b><span class="note">${detail}</span></div>${chip}</div>`;
-  const chan=`<div class="card"><div class="row sp"><h3 style="margin:0">Live channels</h3><span class="chip ${live?'':'warn'}" title="${live?'Customer messages are being delivered':'Customer messages are held in the queue; nothing reaches real customers'}">${live?'customer messaging live':'demo mode'}</span></div>
+  const chan=`<div class="card"><div class="row sp"><h3 style="margin:0">Live channels</h3><span class="chip ${live?'':'warn'}" title="${live?'Customer messages are being delivered':'Customer messages are queued and held until messaging is switched on'}">${live?'customer messaging live':'messaging paused'}</span></div>
    ${row(wa?'ok':'off','WhatsApp orders',wa?`last order #${wa.order_id} from ${esc(wa.customers?.name||'customer')}, ${ago(wa.created_at)}`:'no WhatsApp order received yet',wa?'<span class="chip">receiving</span>':'<span class="chip mute">waiting</span>')}
    ${row(tgSent?'ok':'off','Owner alerts (Telegram)',tgSent?`last alert delivered ${ago(tgSent.sent_at)}`:'no alert delivered yet',tgSent?'<span class="chip">delivering</span>':'<span class="chip mute">waiting</span>')}
-   ${row(failed?'bad':waiting?'warn':'ok','Message queue',`${waiting} waiting, ${held} held${live?'':' (demo mode)'}, ${failed} failed`,failed?'<span class="chip bad">needs attention</span>':waiting?'<span class="chip warn">sending</span>':'<span class="chip">healthy</span>')}
+   ${row(failed?'bad':waiting?'warn':'ok','Message queue',`${waiting} waiting, ${held} held${live?'':' (paused)'}, ${failed} failed`,failed?'<span class="chip bad">needs attention</span>':waiting?'<span class="chip warn">sending</span>':'<span class="chip">healthy</span>')}
    ${row(errs?'bad':'ok','Workflows (n8n)',`${evs} events and ${errs} errors in the last 24 hours`,errs?'<span class="chip bad">check log</span>':'<span class="chip">no errors</span>')}</div>`;
   const via=c=>/WHATSAPP/i.test(c||'')?'<span class="via wa">WhatsApp</span>':`<span class="via">${esc(String(c||'app').toLowerCase())}</span>`;
   const recent=`<div class="card"><div class="row sp"><h3 style="margin:0">Recent orders</h3><button class="b sec" data-go="orders">All orders</button></div>
    <div class="tw"><table><thead><tr><th>#</th><th>Customer</th><th>Status</th><th>Via</th><th class="num">Total</th><th>Received</th></tr></thead><tbody>
    ${orders.slice(0,6).map(o=>`<tr class="click" data-o="${o.order_id}"><td>${o.order_id}</td><td>${esc(o.customers?.name||'')}</td><td>${stChip(o.status)}</td><td>${via(o.channel)}</td><td class="num">${o.total_inr?inr(o.total_inr):'<span class="note">to price</span>'}</td><td class="note">${when(o.created_at)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No orders yet.</td></tr>'}</tbody></table></div></div>`;
-  shell(`<div class="row sp" style="align-items:flex-start"><div><h2>${greet}</h2><p class="sub">Here is what needs you today. Sales figures are simulated demo data; orders and alerts below are live.</p></div><button class="b sec" id="rf" title="Reload the figures">${ic('clock')}Refresh</button></div>
+  shell(`<div class="row sp" style="align-items:flex-start"><div><h2>${greet}</h2><p class="sub">Here is what needs you today.</p></div><button class="b sec" id="rf" title="Reload the figures">${ic('clock')}Refresh</button></div>
   <div class="grid">
    <div class="card kpi go" data-go="orders"><span class="ico warn">${ic('clock')}</span><div><b>${open}</b><span>orders waiting for you</span></div></div>
    <div class="card kpi go" data-go="stock"><span class="ico bad">${ic('alert')}</span><div><b>${plan.length}</b><span>items to reorder</span></div></div>
@@ -307,7 +307,7 @@ async function viewOrders(){
   S.ofl=S.ofl||'all'; S.oq=S.oq||''; S.opg=S.opg||25;
   const via=c=>/WHATSAPP/i.test(c||'')?'<span class="via wa">WhatsApp</span>':`<span class="via">${esc(String(c||'app').toLowerCase())}</span>`;
   shell(`<h2>Orders</h2><p class="sub">Every order is a draft until you approve it. Nothing reaches a customer before that.</p>
-  <details class="card" id="sim" ${S.sim?'open':''}><summary>Simulate a customer message (demo)</summary><p class="note">Pretends a WhatsApp message just arrived. The system reads the list and prepares a draft; nothing is final until you approve.</p>
+  <details class="card" id="sim" ${S.sim?'open':''}><summary>Add an order from a message</summary><p class="note">Type or paste what a customer sent, for example from a call or a chat. The system reads the list and prepares a draft; nothing is final until you approve.</p>
   <div class="row"><select id="cu" aria-label="Customer">${custs.map(c=>`<option value="${esc(c.phone)}">${esc(c.name)} · ${esc(c.phone)}</option>`).join('')}</select></div>
   <textarea id="msg" aria-label="Customer message" placeholder="e.g.&#10;2 kg atta&#10;1l amul taaza milk&#10;parle g 100g&#10;aadha kilo cheeni"></textarea>
   <div class="row"><button class="b" id="send">Read message &amp; draft order</button></div></details>
@@ -382,7 +382,7 @@ function convo(o,items,inm,outm){
   else b.push(`<div class="bub in">${items.map(i=>esc(i.raw_text)).join('\n')}<small>${when(o.created_at)}</small></div>`);
   b.push(`<div class="bub sys">System read ${items.length} line(s) and matched them against the catalogue</div>`);
   outm.forEach(m=>{const own=m.audience==='OWNER';
-    b.push(`<div class="bub ${own?'sys':'out'}">${own?'Owner alert: ':''}${esc(m.body)}<small>${m.status==='SENT'?'sent '+when(m.sent_at):m.status==='HELD'?'held (demo mode, not sent)':m.status.toLowerCase()}</small></div>`)});
+    b.push(`<div class="bub ${own?'sys':'out'}">${own?'Owner alert: ':''}${esc(m.body)}<small>${m.status==='SENT'?'sent '+when(m.sent_at):m.status==='HELD'?'held (messaging paused)':m.status.toLowerCase()}</small></div>`)});
   if(!outm.length&&['CONFIRMED','COMPLETED'].includes(o.status))b.push(`<div class="bub sys">Confirmation will be queued here once automation is connected</div>`);
   if(o.approved_by)b.push(`<div class="bub sys">Approved by ${esc(o.approved_by)}</div>`);
   return `<div class="chat">${b.join('')}</div>`;
@@ -559,7 +559,7 @@ async function viewInsights(){
   const buyers={};sales.forEach(x=>{if(x.customer_id)buyers[x.customer_id]=(buyers[x.customer_id]||0)+1});
   const nb=Object.keys(buyers).length, rep=Object.values(buyers).filter(n=>n>1).length;
   const udh=pm.UDHAAR||0, ptot=Object.values(pm).reduce((a,b)=>a+b,0)||1;
-  shell(`<h2>Insights</h2><p class="sub">How the shop is doing, from live data. Figures are simulated demo data.</p>
+  shell(`<h2>Insights</h2><p class="sub">How the shop is doing, from live data.</p>
   <div class="grid">
    <div class="card kpi"><span class="ico sun">${ic('rupee')}</span><div><b>${kfmt(rev)}</b><span>sales, last 30 days${delta==null?'':` (${delta>=0?'+':''}${delta.toFixed(1)}% vs the 30 before)`}</span></div></div>
    <div class="card kpi"><span class="ico">${ic('chart')}</span><div><b>${pct(tr?tm/tr*100:0)}</b><span>gross margin on items sold</span></div></div>
@@ -615,10 +615,10 @@ async function admMsg(){
   const lw=w=>{const x=lg.find(l=>l.workflow===w);return x?when(x.logged_at):'never'};
   const held=ob.filter(m=>m.status==='HELD').length, failed=ob.filter(m=>m.status==='FAILED').length;
   return `<div class="card"><div class="row" style="gap:18px;flex-wrap:nowrap"><label class="sw"><input type="checkbox" id="live" ${live?'checked':''}><i></i></label>
-   <div style="flex:1"><h3 style="margin:0">Send real WhatsApp messages to customers</h3><div class="note">${live?'<b style="color:var(--brand-d)">LIVE.</b> Order confirmations and approved suggestions are sent to customers.':'<b style="color:var(--warn)">OFF (demo mode).</b> Customer messages are queued and held; nothing leaves the system. Owner alerts still work.'}</div></div></div>
-   ${live?'':`<p class="note" style="margin:12px 0 0">Turn this on only for a real pilot, with customers who have messaged the shop. ${held} message(s) are being held right now.</p>`}</div>
+   <div style="flex:1"><h3 style="margin:0">Send real WhatsApp messages to customers</h3><div class="note">${live?'<b style="color:var(--brand-d)">LIVE.</b> Order confirmations and approved suggestions are sent to customers.':'<b style="color:var(--warn)">OFF.</b> Customer messages are queued and held; nothing leaves the system. Owner alerts still work.'}</div></div></div>
+   ${live?'':`<p class="note" style="margin:12px 0 0">Turn this on when you are ready to message customers who have contacted the shop. ${held} message(s) are being held right now.</p>`}</div>
   <div class="ints">
-   <div class="card"><h3><span class="dot ${live?'g':'y'}"></span>WhatsApp to customers</h3><div class="note">${live?'Live':'Held (demo mode)'}<br>Last sent: ${last(m=>m.audience==='CUSTOMER'&&m.status==='SENT')}</div></div>
+   <div class="card"><h3><span class="dot ${live?'g':'y'}"></span>WhatsApp to customers</h3><div class="note">${live?'Live':'Held (paused)'}<br>Last sent: ${last(m=>m.audience==='CUSTOMER'&&m.status==='SENT')}</div></div>
    <div class="card"><h3><span class="dot ${ob.some(m=>m.audience==='OWNER'&&m.status==='SENT')?'g':''}"></span>Telegram to the owner</h3><div class="note">Alerts and daily summary<br>Last sent: ${last(m=>m.audience==='OWNER'&&m.status==='SENT')}</div></div>
    <div class="card"><h3><span class="dot ${lg.some(l=>l.workflow==='wa-intake')?'g':''}"></span>Incoming WhatsApp</h3><div class="note">Last order read: ${lw('wa-intake')}</div></div>
    <div class="card"><h3><span class="dot ${lg.some(l=>l.workflow==='nightly-ops')?'g':''}"></span>Nightly job</h3><div class="note">Reorder and subscription drafts<br>Last run: ${lw('nightly-ops')}</div></div>
@@ -626,8 +626,8 @@ async function admMsg(){
 }
 function wireMsg(){
   const sw=$('#live');sw.onchange=async()=>{const on=sw.checked;
-    if(on&&!confirm('Go live? Real WhatsApp messages will be sent to customers. Do this only for a real pilot.')){sw.checked=false;return}
-    try{await rpc('fn_update_setting',{p_key:'customer_messaging_live',p_value:on?1:0,p_reason:on?'went live':'back to demo mode'},on?'Customer messaging is LIVE':'Back to demo mode')}catch(e){}render()};
+    if(on&&!confirm('Go live? Real WhatsApp messages will be sent to customers. Messages go to real phone numbers.')){sw.checked=false;return}
+    try{await rpc('fn_update_setting',{p_key:'customer_messaging_live',p_value:on?1:0,p_reason:on?'went live':'paused'},on?'Customer messaging is LIVE':'Customer messaging paused')}catch(e){}render()};
   const g=$('#goauto');if(g)g.onclick=e=>{e.preventDefault();S.tab='auto';render()};
 }
 async function admTeam(){
